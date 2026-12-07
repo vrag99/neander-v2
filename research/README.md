@@ -1,6 +1,6 @@
 # neander-v2 research: index and working decisions
 
-Status: research phase. Date: 2026-12-03. The numbers in this file are reported by the research files listed below and have not been measured here, unless the text says so.
+Status: research phase. Date: 2026-12-03. **The system spec now lives in [`../spec/SYSTEM.md`](../spec/SYSTEM.md) (draft v0.1, 2026-12-08); where it and this file disagree, the spec wins.** The numbers in this file are reported by the research files listed below and have not been measured here, unless the text says so.
 
 ## Reports
 
@@ -15,6 +15,7 @@ Status: research phase. Date: 2026-12-03. The numbers in this file are reported 
 | [frontend-and-state-machines.md](frontend-and-state-machines.md) | React 19 + Compiler, shadcn, porting the design system, XState and deciders |
 | [billing.md](billing.md) | Phase 1 BYOK + Stigg, Phase 2 universal balance ledger |
 | [astra-round1.md](astra-round1.md) | Adversarial review by GPT-6.2 Astra |
+| [ai-app-verification.md](ai-app-verification.md) | Verifying AI-generated apps: industry practice, Claude Code/Codex/Kiro/Replit, formal options |
 | [../spikes/latency/](../spikes/latency/) | Timing harness (local workerd; hosted run pending approval) |
 
 ## Working architecture
