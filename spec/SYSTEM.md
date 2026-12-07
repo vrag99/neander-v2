@@ -35,7 +35,7 @@ Neander is a complex system, but not an algorithmically complex one. Its risk is
 **In v0:**
 - A chat that runs a Pi agent in the cloud. Its tools execute on an enrolled user device (the `neander` daemon), editing a checkout and running commands.
 - On macOS the daemon runs every Pi tool under **Seatbelt** (a wrapper `ExecutionEnv`): no direct outbound network, loopback allowed, dependencies through a daemon-owned allowlist proxy, no `~/.ssh` or SSH-agent access.
-- Git on **GitLab.com** behind a credential broker (short-lived JWTs, credential helper, pinned push; no PATs or SSH keys). Publishing a chosen SHA to **Vercel** is a separate authority from git write.
+- Git on **GitLab.com** behind a credential broker (short-lived JWTs, credential helper, pinned push; no PATs or SSH keys). Greenfield apps deploy to **Neander's own Vercel team**; publishing a chosen SHA is a separate authority from git write.
 - Sign-in with Google. Models: **BYOK Anthropic and OpenRouter.**
 - **ChatGPT/Codex sign-in is gated:** only on the device, with tokens stored locally under the user's control, and only after OpenAI's interest form is answered (`research/round2/codex-oauth.md`).
 
@@ -237,11 +237,12 @@ The rules:
 2. **No unmapped actions or events.** CI fails on any action in the model that is not in `mapping.yaml`, and on any emitted event with no action.
 3. **Mutants.** Every law in §5 has at least one break, and CI requires the check to catch it. Import-graph rules get a patch too.
 4. **Staleness.** If covered paths or dependencies changed since the sync commit, the spec agent's maintain pass must have run against the candidate.
-5. **Reference models.** Each component in §2 with behaviour of its own has a naive TypeScript model in `neander-spec`, used as the fake in unit tests and checked against the real component with injected eviction.
-6. **Error paths first.** Every `catch`, timeout and close handler on a §2 boundary has a test that triggers it.
-7. **Glue tests on the real runtime.** `@cloudflare/vitest-pool-workers` for eviction and alarms; Toxiproxy between daemon and `wrangler dev`; no hand-rolled fake servers.
-8. **First release gate (the crash test).** The runner fixture above, with a harmless marker append and a second chat asking for another mutation. Pass means: zero or one append with a truthful `Unknown` or `needs_user` in the ambiguous window, exactly one for a reported success, zero duplicate launches, and no second writer while a child survives. Then deliberately enable automatic retry, and require the gate to catch the duplicate.
-9. **Release only the pair CI tested:** an app PR runs against its current suite SHA and the candidate one, and adopts the new SHA in the same PR.
+5. **Code → model at runtime.** One structured event per spec action (named in `mapping.yaml`). An offline checker replays simulator, workerd and production logs through the model's transitions; later a live monitor over Workers Logs. A violation in canary blocks the rollout.
+6. **Reference models.** Each component in §2 with behaviour of its own has a naive TypeScript model in `neander-spec`, used as the fake in unit tests and checked against the real component with injected eviction.
+7. **Error paths first.** Every `catch`, timeout and close handler on a §2 boundary has a test that triggers it.
+8. **Glue tests on the real runtime.** `@cloudflare/vitest-pool-workers` for eviction and alarms; Toxiproxy between daemon and `wrangler dev`; no hand-rolled fake servers.
+9. **First release gate (the crash test).** The runner fixture above, with a harmless marker append and a second chat asking for another mutation. Pass means: zero or one append with a truthful `Unknown` or `needs_user` in the ambiguous window, exactly one for a reported success, zero duplicate launches, and no second writer while a child survives. Then deliberately enable automatic retry, and require the gate to catch the duplicate.
+10. **Release only the pair CI tested:** an app PR runs against its current suite SHA and the candidate one, and adopts the new SHA in the same PR.
 
 ## 10. Who writes what
 
@@ -256,7 +257,7 @@ The rules:
 |---|---|---|
 | How the daemon finds every descendant of a command on macOS, including one spawned just before a crash (F11) | Law 3 holding for real | A macOS fixture: crash between spawn and registration, then reconcile |
 | Device transport: outbound WSS or a cloudflared tunnel | §2 ExecutorDO shape, §4.2 | The hosted tunnel run (still not done) |
-| Vercel team owner for greenfield projects: Neander-owned (capped) or customer-owned | Publishing | User decision; Vercel's platform terms |
+| Per-project spend caps in Neander's Vercel team, and whether Vercel's terms allow hosting customers' apps there (owner decided: Neander's team) | Publishing | Vercel's terms; ask Vercel |
 | Quint or TLA+ in `neander-spec` | Tooling | One `statechart` run on a Quint-exported TLA+ spec |
 | Suite pin cadence: per milestone or per spec merge | `neander-spec` workflow | Try per milestone first |
 | Whether laws 10–11 join the workspace model | §5 | When Stop's interaction with in-flight calls is modelled |

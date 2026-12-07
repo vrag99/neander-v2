@@ -96,7 +96,7 @@ ShardStore began with one component, showed bugs, and adoption followed. Neander
 1. **Workspace protocol** (SYSTEM §4.1–4.2, laws 1–5, faults F1–F6, F10, F11). Started: `../research/round2/spec-draft/formal/` has the model, ten breaks and `check.sh`. Still to do:
    - move it into `neander-spec/formal/workspace-protocol/`;
    - `ExecutorModel` in TypeScript;
-   - both rigs, and the crash release gate (SYSTEM §9 rule 8);
+   - both rigs, and the crash release gate (SYSTEM §9 rule 9);
    - the macOS process-tree experiment (F11).
 2. **Laws 6–9:** branded types, import-graph rules with their patches, escape and canary tests.
 3. **Session/Turn** (laws 10, 11) on parking tools.
