@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Neander v2 Blueprint</title>
-<meta name="claude:search" content="An engineering blueprint for rebuilding an AI coding-agent product so agents can ship and verify pull requests end to end. It shows the PR pipeline as a railway line of gate stations, a separate test repo that leads the app, a formal model with planted bugs, a lint ruleset against agent shortcuts, eval and sign-in designs, measured real-model latency bars and a table of performance tradeoffs.">
+<meta name="claude:search" content="An engineering blueprint for rebuilding an AI coding-agent product so agents can ship and verify pull requests end to end. It shows the PR pipeline as a railway line of gate stations, a seven-layer verification stack from code shape to runtime, a separate test repo that leads the app, a formal model with planted bugs, a lint ruleset against agent shortcuts, eval and sign-in designs, measured real-model latency bars and a table of performance tradeoffs.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
@@ -132,7 +132,7 @@ figcaption{font-size:14px;color:var(--grey);margin-top:8px;max-width:80ch}
 </header>
 
 <nav class="scroll" aria-label="Sections">
-<a href="#line">The PR line</a><a href="#product">What we're building</a><a href="#spec">Spec repo</a><a href="#e2e">E2E verification</a><a href="#laws">Laws</a><a href="#formal">Formal verification</a><a href="#lint">Lint</a><a href="#evals">Evals (Harbor)</a><a href="#chatgpt">ChatGPT sign-in</a><a href="#playbook">Playbook</a><a href="#perf">Performance</a><a href="#tradeoffs">Tradeoffs</a><a href="#next">Decisions and experiments</a>
+<a href="#line">The PR line</a><a href="#stack">Verification stack</a><a href="#product">What we're building</a><a href="#spec">Spec repo</a><a href="#e2e">E2E verification</a><a href="#laws">Laws</a><a href="#formal">Formal verification</a><a href="#lint">Lint</a><a href="#evals">Evals (Harbor)</a><a href="#chatgpt">ChatGPT sign-in</a><a href="#perf">Performance</a><a href="#tradeoffs">Tradeoffs</a><a href="#next">Decisions and experiments</a>
 </nav>
 
 <section class="band" id="line">
@@ -153,8 +153,60 @@ figcaption{font-size:14px;color:var(--grey);margin-top:8px;max-width:80ch}
 <li class="st"><i></i><b>Merge and promote</b><p>Promotion tests the exact app and suite pair, with each code mutant applied to the candidate.</p><em>no push-to-deploy</em></li>
 </ol>
 </div>
-<div class="loop"><svg width="28" height="20" viewBox="0 0 28 20" aria-hidden="true"><path d="M26 10a8 8 0 1 1-4-7" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M19 0l4 4-5 2" fill="none" stroke="currentColor" stroke-width="2.5"/></svg><span><b>Retro → static gate or spec test.</b> When an agent mistake happens twice, the spec agent writes a fixture from the real incident, the rule lands as an error, and a sweep agent cleans up old instances so agents stop copying them.</span></div>
+<div class="loop"><svg width="28" height="20" viewBox="0 0 28 20" aria-hidden="true"><path d="M26 10a8 8 0 1 1-4-7" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M19 0l4 4-5 2" fill="none" stroke="currentColor" stroke-width="2.5"/></svg><span><b>Retro → static gate or spec test.</b> When an agent mistake happens twice, it moves down the verification stack: the spec agent writes a fixture from the real incident, the rule lands as an error, and a codemod cleans up old instances so agents stop copying them.</span></div>
 <div class="legend"><span><i class="dot r"></i>Hard gate: red means the PR stops</span><span><i class="dot"></i>Station: work, no verdict</span></div>
+</div>
+</section>
+
+<hr class="rule">
+
+<section class="band" id="stack">
+<div class="wrap">
+<h2>The verification stack: every check at the lowest layer that can decide it</h2>
+<p>Seven layers, cheapest and earliest first. A mistake caught in review is a missing lint rule or a missing type, so the retro loop moves checks down the list: judgment → test → lint rule → type or structure. Per milestone we track where defects were caught, time to signal per layer, and the number of judgment rules, which should fall. <span class="tag r">new</span> marks what was added after mapping the plan onto this stack; none of it has run.</p>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>Layer</th><th>What neander-v2 uses</th><th>Added to close a gap</th><th>Runs</th></tr></thead>
+<tbody>
+<tr><td><b>1. Codebase shape</b></td><td>Tagged unions for every state machine; pure deciders; XState; layer graph; feature folders behind a registry; adapters only at the edges; knip</td><td><span class="tag r">new</span>Refinement brands (<code>CallId</code>, <code>RepoPath</code>, <code>ArgsDigest</code>, <code>Epoch</code>, <code>Cents</code>) built only by decoders. Codemods (ast-grep, ts-morph) for every repo-wide change and rule sweep. A deprecated API gets a removal milestone that fails if it still exists</td><td>Always</td></tr>
+<tr><td><b>2. Static analysis</b></td><td>Strict TS, Effect diagnostics, ~40 lint rules against agent shortcuts, repo-wide import graph, jscpd</td><td><span class="tag r">new</span>One formatter in CI and pre-commit. An external-package allowlist per layer (<code>domain</code> imports only <code>effect</code>), pinned through a pnpm catalog</td><td>Save, pre-push</td></tr>
+<tr><td><b>3. Testing</b></td><td>Integration in real workerd with eviction; the runner crash fixture; Playwright journeys; property tests over deciders; Quint traces and reference models (model-based); old-client contract fixtures; a planted mutant per law. Few example unit tests</td><td><span class="tag r">new</span>Golden provider transcripts and decider outputs. Fuzzing every wire decoder. Differential: the same core on workerd vs Node, version N vs N−1, a generated clone vs the original app. Nightly live contract tests for providers, GitLab and Vercel. Stryker on core packages, incremental per PR</td><td>Pre-push, PR</td></tr>
+<tr><td><b>4. Formal methods</b></td><td>Quint model of the workspace protocol: 10/10 planted bugs caught; exhaustive and liveness checks nightly once Java is in place. No Lean or Coq in v1</td><td><span class="tag r">new</span>Design by contract: Schema pre- and postconditions at boundaries and <code>assertLaw</code> inside deciders. Candidate: Z3 to check the generated sandbox profile, egress allowlist and grant scopes for a way to write the journal or reach a non-allowlisted host</td><td>PR, nightly</td></tr>
+<tr><td><b>5. Runtime</b></td><td>One structured event per Quint action, checked offline and later live; typed flags; one promoted artifact</td><td><span class="tag r">new</span><b>Deterministic simulation</b>: ChatDO, ExecutorDO and daemon logic in one process over a seeded network with drops, crashes, evictions and clock jumps; thousands of seeds nightly; a failing seed replays exactly. Laws asserted in production. Tracing keyed by call ID end to end. Replay a production chat into the simulator. Version-skew test before each promotion</td><td>Nightly, production</td></tr>
+<tr><td><b>6. Feedback loop</b></td><td>The PR line and its aggregate check; frozen lockfile; no network in tests; TestClock; a worktree and container per agent; Harbor evals</td><td><span class="tag r">new</span><code>pnpm spec --affected</code> by import graph, a remote cache, a checksum that a rebuild must reproduce, and hard time budgets per slot (below)</td><td>Always</td></tr>
+<tr><td><b>7. Agent judgment</b></td><td>Naming, whether an abstraction pays, whether a guard checks what it claims, product taste, and the human-owned parts of the spec (ownership, failure model, invariants)</td><td>Each item is one line in the rule table, marked as a candidate to become a tool. Review with pstack <code>interrogate</code></td><td>Review</td></tr>
+</tbody>
+</table>
+</div>
+<div class="cols" style="margin-top:22px">
+<div>
+<h3>Time budgets: a check that overruns its slot moves later</h3>
+<div class="scroll"><table>
+<thead><tr><th>Slot</th><th>Runs</th><th class="n">Budget</th></tr></thead>
+<tbody>
+<tr><td>Save</td><td>Types, formatter, lint on the file</td><td class="n">&lt; 2 s</td></tr>
+<tr><td>Pre-push</td><td>Affected suite, graph rule, knip on changed packages</td><td class="n">&lt; 60 s</td></tr>
+<tr><td>PR</td><td>Full static gate, affected suite, Quint, incremental Stryker, workerd boot, fuzz smoke</td><td class="n">&lt; 10 min</td></tr>
+<tr><td>Nightly</td><td>Simulation seeds, full Stryker, exhaustive Quint, live contracts, Harbor evals</td><td class="n">budgeted</td></tr>
+<tr><td>Release</td><td>Staging turn, version skew, canary with the runtime monitor</td><td class="n">per promotion</td></tr>
+</tbody></table></div>
+</div>
+<div>
+<h3>Gaps, in the order to close them</h3>
+<ol class="small">
+<li><b>Deterministic simulation.</b> It finds interleavings the crash fixture can't reach. First check whether pi-durable runs under injected time and storage.</li>
+<li><b>Refinement brands and design by contract.</b> Cheap now, expensive later; the same assertions feed the simulator and production.</li>
+<li><b>Codemods and the deletion policy,</b> before the first lint sweep.</li>
+<li><b>Formatter and dependency allowlist.</b> A day of work.</li>
+<li><b>Stryker on core packages,</b> so test quality is measured.</li>
+<li><b>Differential tests:</b> workerd vs Node, N vs N−1.</li>
+<li><b>Nightly provider and vendor contract tests.</b></li>
+<li><b>Tracing by call ID and the version-skew test.</b></li>
+<li><b>Z3 policy check,</b> once the sandbox profile exists.</li>
+</ol>
+</div>
+</div>
+<p class="small muted">To reconcile with <code>spec/</code> on main: PROCESS.md puts Quint, reference models and harnesses in the app repo, but all test source now lives in <code>neander-spec</code>. SYSTEM.md numbers invariants S1–S10 and L1, while this page uses laws 1 to 9. Its budgets still use the scripted-model numbers.</p>
 </div>
 </section>
 
@@ -163,7 +215,7 @@ figcaption{font-size:14px;color:var(--grey);margin-top:8px;max-width:80ch}
 <section class="band" id="product">
 <div class="wrap">
 <h2>What we're building, and where each millisecond goes</h2>
-<p>Neander is a coding agent. The Pi runtime runs in a Durable Object per chat, in the cloud. Commands run where the code lives: the user's machine through an npm daemon, or a cloud sandbox. Hosted git is GitLab behind our credential broker, greenfield Next.js apps deploy to the customer's own Vercel, and v1 model access is bring-your-own-key, plus ChatGPT sign-in that runs only on the user's device.</p>
+<p>Neander is a coding agent. The Pi runtime runs in a Durable Object per chat, in the cloud. Commands run where the code lives: the user's machine through an npm daemon, or a cloud sandbox. Hosted git is GitLab behind our credential broker, greenfield Next.js apps deploy to Neander's own Vercel team, and v1 model access is bring-your-own-key, plus ChatGPT sign-in that runs only on the user's device.</p>
 <div class="scroll">
 <figure>
 <svg class="map" viewBox="0 0 1100 380" role="img" aria-label="Runtime map: browser to edge Worker to ChatDO running Pi, then to ExecutorDO and the device daemon or cloud sandbox, with model providers, GitLab broker and Vercel at the side. Labels give measured hosted latency.">
@@ -195,7 +247,7 @@ figcaption{font-size:14px;color:var(--grey);margin-top:8px;max-width:80ch}
 <text x="1025" y="262" text-anchor="middle" font-weight="700">Cloud sandbox</text><text x="1025" y="280" text-anchor="middle">same ExecutionEnv</text>
 <text x="575" y="45" text-anchor="middle" font-weight="700">Model providers</text><text x="575" y="63" text-anchor="middle">BYOK, metered per attempt</text>
 <text x="575" y="324" text-anchor="middle" font-weight="700">Git broker → GitLab</text><text x="575" y="342" text-anchor="middle">≤300 s JWT, pinned push</text>
-<text x="325" y="324" text-anchor="middle" font-weight="700">Deploy target</text><text x="325" y="342" text-anchor="middle">customer's Vercel</text>
+<text x="325" y="324" text-anchor="middle" font-weight="700">Deploy target</text><text x="325" y="342" text-anchor="middle">Neander's Vercel</text>
 <text x="208" y="172" text-anchor="middle" class="hl">138 ms</text>
 <text x="438" y="172" text-anchor="middle" class="hl">+240 cold</text>
 <text x="713" y="172" text-anchor="middle" class="hl">180 / call</text>
@@ -206,7 +258,7 @@ figcaption{font-size:14px;color:var(--grey);margin-top:8px;max-width:80ch}
 </figure>
 </div>
 <div class="cols3" style="margin-top:28px">
-<div class="panel"><h3>Fixed by the user</h3><ul><li>Web app first; Pi in DOs; desktop app later</li><li>BYOK (Anthropic, OpenRouter) and ChatGPT sign-in like OpenCode; our gateway and credits later</li><li>Hosted git on GitLab, like Neander git today</li><li>Next.js templates; greenfield deploys to the customer's own Vercel</li><li>Test-driven: every test and eval in one spec repo, written by a spec agent</li><li>Device sandbox required; cloudflared tunnel still a candidate</li><li>Effect, TanStack Router, React 19 + Compiler, shadcn, state machines</li></ul></div>
+<div class="panel"><h3>Fixed by the user</h3><ul><li>Web app first; Pi in DOs; desktop app later</li><li>BYOK (Anthropic, OpenRouter) and ChatGPT sign-in like OpenCode; our gateway and credits later</li><li>Hosted git on GitLab, like Neander git today</li><li>Next.js templates; greenfield deploys to Neander's own Vercel team</li><li>Test-driven: every test and eval in one spec repo, written by a spec agent</li><li>Device sandbox required; cloudflared tunnel still a candidate</li><li>Effect, TanStack Router, React 19 + Compiler, shadcn, state machines</li></ul></div>
 <div class="panel r"><h3>Changed by research</h3><ul><li>ChatGPT sign-in works only from the device: tokens in the OS keychain, requests from the daemon, behind a flag until OpenAI approves</li><li>Production neander_backend likely conflicts with OpenAI's terms: it signs in as the Codex CLI, keeps tokens on servers and calls from cloud hosts (needs legal review)</li><li>A pre-made spare chat doesn't pay for itself (measured)</li><li>Production git is Forgejo, so GitLab is a migration; production deploys to Cloud Run</li><li>pstack is Lauren Tan's, not gstack</li></ul></div>
 <div class="panel"><h3>Two customers of verification</h3><p class="small" style="margin:0">Agents that build <b>neander-v2 itself</b> need protocol, compatibility and runtime gates. The <b>product agent</b> that writes users' code needs an acceptance check that doesn't trust the agent's own success message. Both use the same primitives: locked oracles, fresh environments, real bytes. Both sets of tests and evals live in the spec repo.</p></div>
 </div>
@@ -519,34 +571,6 @@ figcaption{font-size:14px;color:var(--grey);margin-top:8px;max-width:80ch}
 
 <hr class="rule">
 
-<section class="band" id="playbook">
-<div class="wrap">
-<h2>The playbook, in Dune order: design first, text rules last</h2>
-<div class="scroll">
-<table class="stack">
-<thead><tr><th>Layer</th><th>Practice</th><th>From</th></tr></thead>
-<tbody>
-<tr><td>Design</td><td>One import graph enforced by CI from the first commit: contracts → domain → session-core → worker. Neither repo has a repo-wide gate.</td><td>Tan (Dune graph analyzer), OpenCode, T3</td></tr>
-<tr><td>Design</td><td>Shared Effect Schema contracts with branded IDs; tolerant decoding for additive variants; old-client fixtures; generated client with a drift check.</td><td>T3, OpenCode</td></tr>
-<tr><td>Design</td><td>Commit order is publication order: state, receipt and outbox in one DO transaction.</td><td>T3 (6108ef3d3d)</td></tr>
-<tr><td>Design</td><td>Receipts bind ID + kind + target + input digest. Every effect is classified in one total map: replay-safe, process-bound, or unknown-on-loss.</td><td>T3, including its anti-practices</td></tr>
-<tr><td>Design</td><td>One authorization gateway with a scope table typed <code>satisfies Record&lt;Method, Scope&gt;</code>, tested against the real routes.</td><td>T3; OpenCode as the counter-example</td></tr>
-<tr><td>Design</td><td>Ban whole patterns: <code>useEffect</code> in product code, cross-boundary imports, about 99% of comments.</td><td>Tan (Dune)</td></tr>
-<tr><td>Checks</td><td>Lint rules only from demonstrated failures, fixture-tested, errors not warnings, and actually run by CI.</td><td>Tan, T3, OpenCode anti-practices</td></tr>
-<tr><td>Checks</td><td>No real-clock waits, wall-clock reads, or test retries without an issue-linked quarantine. React Compiler: zero bailouts.</td><td>T3</td></tr>
-<tr><td>Checks</td><td>One compiler locally and in CI; <code>noUncheckedIndexedAccess</code> on; DO SQLite rules (transaction, no nesting, ≤100 bindings).</td><td>OpenCode</td></tr>
-<tr><td>Tests</td><td>All tests in the spec repo; boot the real Worker; deterministic time and I/O; replay and reopen; migrations tested from historical state.</td><td>User decision, OpenCode, T3</td></tr>
-<tr><td>Tests</td><td>Property-based UI testing, plus a fuzzer after each release that opens auto-merged fix PRs.</td><td>Tan (Bombadil, Cursor fuzzing)</td></tr>
-<tr><td>Delivery</td><td>One required aggregate check that fails on unexplained skips; promote one artifact; typed flags; bot auto-merge only for an exact changed-file set.</td><td>T3, OpenCode</td></tr>
-<tr><td>Text</td><td>Short agent instructions: worktree, proof of behaviour, matching test skill. Review policy loaded from the trusted base SHA. Record action provenance from day one.</td><td>T3, OpenCode, pstack</td></tr>
-</tbody>
-</table>
-</div>
-</div>
-</section>
-
-<hr class="rule">
-
 <section class="band" id="perf">
 <div class="wrap">
 <h2>Performance: the model's first token dwarfs what we add, but a new chat still costs ~430 ms</h2>
@@ -617,6 +641,7 @@ figcaption{font-size:14px;color:var(--grey);margin-top:8px;max-width:80ch}
 <tr><td>Type-aware lint</td><td>Floating promises and unsafe <code>any</code> flows caught</td><td>CI time; both source repos switched it off</td><td>Unmeasured</td><td>Measure before committing</td></tr>
 <tr><td>ChatGPT through the device</td><td>Plan use without server-held tokens</td><td>Works only with the daemon online; an extra relay hop per delta</td><td>Design</td><td>Flag off until OpenAI approves</td></tr>
 <tr><td>Real daemon inside Harbor tasks</td><td>Evals grade the executor we ship</td><td>Sandbox minutes; says nothing about the macOS sandbox</td><td>Design</td><td>Run Astra's first check before scaling</td></tr>
+<tr><td>Greenfield deploys in Neander's Vercel team</td><td>Fastest first publish; users need no Vercel account</td><td>We pay each app's traffic and compute, and a project-count cap doesn't bound that; Vercel's terms for hosting customers' apps are unverified</td><td>Design</td><td>Adopt (user decision); per-project spend limits; ask Vercel about platform terms</td></tr>
 <tr><td>Heavy verification</td><td>Tan: ~0.5% reverts at 11,000 PRs/month</td><td>~70% of tokens on verification (as reported); CI under 10 min is the target</td><td>Talk summaries</td><td>Spend it; human review is the real ceiling</td></tr>
 </tbody>
 </table>
@@ -640,6 +665,7 @@ figcaption{font-size:14px;color:var(--grey);margin-top:8px;max-width:80ch}
 <li>Bump the suite pin per milestone or on every spec merge?</li>
 <li>Where the custom lint plugin lives (proposal: app repo, fixtures in the spec repo), and the <code>ui-runtime</code> API that replaces <code>useEffect</code>.</li>
 <li>Device execution on macOS only in v1? What is Bun for?</li>
+<li>How to cap spend per greenfield app in Neander's Vercel team, and confirm with Vercel that hosting customers' apps there is allowed.</li>
 </ul>
 </div>
 <div>

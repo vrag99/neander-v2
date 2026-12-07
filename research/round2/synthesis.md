@@ -51,7 +51,7 @@ The other four are enforced by types, lint, import rules and escape tests:
 
 | | Fable | Astra |
 |---|---|---|
-| Vercel team owner for greenfield | Neander-owned, capped by project count: fastest first publish. Customer-owned as fallback. | Customer-owned: a count cap can't bound traffic and compute charges, and the customer controls publication. |
+| Vercel team owner for greenfield (**decided by the user, 2026-12-08: Neander's own Vercel team**) | Neander-owned, capped by project count: fastest first publish. Customer-owned as fallback. | Customer-owned: a count cap can't bound traffic and compute charges, and the customer controls publication. |
 | Spare pre-created DO | Build it if the cold arm misses a relative gate. | Build it only if it cuts p95 first-text by ≥ 200 ms, including spares idle for 30 minutes and two tabs racing. |
 | Absolute vs relative latency gates | Relative to a direct provider call. | Originally absolute (750 ms to receipt, 2 s to text); later adopted Fable's direct-provider baseline. |
 
@@ -86,4 +86,4 @@ The other four are enforced by types, lint, import rules and escape tests:
 4. **Quint model plus trace replay plus a mutant** for invariants 1 to 5.
 5. **Cloudflared hosted run**, still pending, if the tunnel is still a candidate.
 
-Non-experiment actions: submit OpenAI's SIWC interest form; ask Vercel about platform/reseller terms if Neander-owned stays on the table.
+Non-experiment actions: submit OpenAI's SIWC interest form; ask Vercel about platform/reseller terms, now that greenfield deploys go to Neander's own team, and set per-project spend limits (Astra's point: a project-count cap doesn't bound traffic and compute charges).
