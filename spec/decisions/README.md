@@ -3,10 +3,10 @@
 One file per decision: `NNNN-short-noun-phrase.md`, numbered in order. The format follows Nygard's ADRs: **Title, Status, Context, Decision, Consequences**.
 
 Rules:
-- **Every amendment to a base law** (`../SYSTEM.md` §5.0) is a decision record first. This covers adding, weakening or removing one. The amendment needs:
+- **Every amendment to a base law** (`../SYSTEM.md` §5) is a decision record first. This covers adding, weakening or removing one. The amendment needs:
   - a stated rationale;
   - human code-owner approval;
-  - a compatibility assessment (B9);
+  - a compatibility assessment (law 14);
   - the updated mutant.
 
   This follows Spec Kit's constitution amendments.
@@ -15,4 +15,5 @@ Rules:
 
 | # | Decision | Status |
 |---|---|---|
-| [0001](0001-base-laws.md) | Base laws are set first and amended only by decision; add B9 Compatibility and B10 OneImplementation | proposed |
+| [0001](0001-base-laws.md) | Base laws are set first and amended only by decision; add B9 Compatibility and B10 OneImplementation | proposed; numbering superseded by 0002 |
+| [0002](0002-merged-base-laws.md) | One base-law list: the v2 blueprint's laws 1–9 plus our laws 10–15; old S/L/B IDs retired | proposed |

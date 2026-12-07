@@ -24,7 +24,7 @@ OpenCode runs a very high-volume open-source repo, much of it written with AI ag
 3. **PR governance automation:** template and title checks, linked issues, a one-click "slop" close, and a scoped bot branch.
 4. **A small, honest spec layer:** "current contracts" plus decision records, with backlogs banned. Authority is assigned per concern, and code wins.
 
-What they **don't** have is formal models, model-based tests or invariant checking. Their protocol laws live in prose (`AGENTS.md` "Session Core", `specs/v2/session.md`), and our earlier review found at least one spec and code disagreeing (`opencode.md` §7). Neander's spec layer (`spec/SYSTEM.md`, `PROCESS.md`) goes further on correctness; OpenCode's practice is the stronger model for day-to-day **code hygiene and contribution flow**.
+What they **don't** have is formal models, model-based tests or invariant checking. Their protocol laws live in prose (`AGENTS.md` "Session Core", `specs/v2/session.md`), and our earlier review found at least one spec and code disagreeing (`opencode.md` §7). Neander's spec layer (`spec/SYSTEM.md`, `PROCESS.md`, and from round two `neander-spec`) goes further on correctness; OpenCode's practice is the stronger model for day-to-day **code hygiene and contribution flow**.
 
 ## 1. Rules for agents, next to the code
 
@@ -64,6 +64,8 @@ What they **don't** have is formal models, model-based tests or invariant checki
 | Packaging works | Verifies the packed `codemode` and workerd SDK, and the compiled service lifecycle on Linux and Windows | `check-test.yml` |
 
 **How they adopt a new rule:** vendor it, turn it on at warn level, enforce it only on changed files, and fix the backlog package by package. A rule never blocks everyone on day one.
+
+> **Correction (2026-12-08):** don't copy this rollout. OpenCode's own history shows warnings that never failed CI, and every category was turned off when lint became a gate (`1eeaaab7a6`; `round2/lint-rules.md`). Neander's rule is **errors only**: a zero baseline from the first commit, and a rule added later gets a per-file `maxOccurrences` cap plus a sweep agent that removes the old instances and drops the cap.
 
 ## 3. CI shape
 
@@ -126,7 +128,7 @@ From `specs/v2/README.md`:
 |---|---|---|
 | Nested `AGENTS.md` next to the code it governs; incident → rule with reason and link | We have `spec/` but no contributor guardrails file yet | **Adopt:** root `AGENTS.md` plus one per package once code exists; every incident rule cites its issue |
 | Task skills for tests and PRs | — | **Adopt:** `.claude/skills/` for `unit-tests`, `do-tests`, `quint-model`, `pull-request` |
-| Rules made executable: custom lint with rule tests; codegen drift; naming tests | Planned in `verification.md` R0 (lint bans on clock and randomness) and `SYSTEM.md` §6 (schema regeneration diff) | **Adopt the adoption pattern:** warn first, enforce on changed files, fix the backlog per package |
+| Rules made executable: custom lint with rule tests; codegen drift; naming tests | Planned in `verification.md` R0 (lint bans on clock and randomness) and `SYSTEM.md` §6 (schema regeneration diff) | **Adopt the rules, not the rollout:** errors only, zero baseline; a late rule gets a `maxOccurrences` cap and a sweep (`round2/lint-rules.md`). Corrected 2026-12-08; this row first said "warn first" |
 | One authoritative type checker | — | **Adopt:** name one (`tsc`) in CI |
 | Tests run per package, with a root guard | — | **Adopt** once it's a monorepo |
 | Mocks discouraged, lint-enforced | `SYSTEM.md` §9.5: no hand-rolled fake servers; reference models as fakes | **Adopt** `no-module-mocking`; our reference models (`PROCESS.md` §5) are the sanctioned fakes |

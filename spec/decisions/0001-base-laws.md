@@ -1,6 +1,6 @@
 # 0001. Base laws first, amended only by decision; add Compatibility and OneImplementation
 
-Status: **proposed** (2026-12-08). Needs: code-owner approval.
+Status: **proposed** (2026-12-08). Needs: code-owner approval. The law IDs used here (S1–S11, L1–L3, B9, B10) are superseded by [0002](0002-merged-base-laws.md): B9 is now law 14 and B10 law 15. The process rules below still apply.
 
 ## Context
 

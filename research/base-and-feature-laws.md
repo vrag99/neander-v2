@@ -1,5 +1,7 @@
 # Base laws and feature laws: how others handle them, how legacy did, and what Neander does
 
+> **Numbering superseded (2026-12-08).** This note uses the v0.3 IDs (S1–S11, L1–L3, B9, B10). `spec/decisions/0002-merged-base-laws.md` replaces them with laws 1–15 and has the old→new table. The reasoning below still stands.
+
 Research date: 2026-12-08.
 
 **Primary sources read in full or in relevant part:**
