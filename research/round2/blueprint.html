@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Neander v2 Blueprint</title>
+<meta name="claude:search" content="An engineering blueprint for rebuilding an AI coding-agent product so agents can ship and verify pull requests end to end. It shows the PR pipeline as a railway line of gate stations, a separate test repo that leads the app, a formal model with planted bugs, a lint ruleset against agent shortcuts, eval and sign-in designs, measured real-model latency bars and a table of performance tradeoffs.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a technical design document for the founding team, decision first
+   IDEA a railway timetable and line diagram: every PR rides one line through signalled gate stations
+   PICTURE the PR line, nine stations, red signals at hard gates, a loop back from retro to the check gate
+   COLOUR white ground, black ink, signal red for gates and the one thing that matters, one grey
+   TYPE Archivo wide 800 for display, Archivo for text
+   LAYOUT title and verdict across the top, the line full width beneath; phone: line turns vertical */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e0e0e);--ink:light-dark(#111111,#f1f1f1);--grey:light-dark(#6a6a6a,#9a9a9a);--rule:light-dark(#d9d9d9,#2c2c2c);--panel:light-dark(#f4f4f4,#171717);--red:light-dark(#e4002b,#ff3b52)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-stretch:112%;font-weight:800;letter-spacing:-.02em;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,5vw,52px)}
+h2{font-size:clamp(26px,3vw,34px);margin-bottom:14px}
+h3{font-size:19px;margin:22px 0 6px}
+p{max-width:70ch;margin:0 0 12px}
+.lead{font-size:clamp(17px,1.6vw,20px);max-width:62ch;margin-top:16px}
+.muted{color:var(--grey)}
+.small{font-size:14px}
+a{color:inherit;text-decoration-color:var(--red);text-underline-offset:3px}
+code{font-size:.92em;overflow-wrap:anywhere}
+pre{background:var(--panel);padding:14px 16px;font-size:13px;line-height:1.5;margin:0 0 12px}
+blockquote{margin:14px 0;padding:12px 18px;border-left:4px solid var(--red);background:var(--panel);max-width:80ch}
+blockquote p{margin:0}
+.top{border-top:8px solid var(--ink)}
+.head{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:end}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;border-top:2px solid var(--ink)}
+.facts div{padding:10px 12px 10px 0;border-bottom:1px solid var(--rule)}
+.facts b{display:block;font-stretch:112%;font-size:clamp(24px,3vw,32px);line-height:1.1;white-space:nowrap}
+.facts span{font-size:14px;color:var(--grey)}
+nav.scroll{display:flex;gap:6px 22px;flex-wrap:nowrap;padding:12px max(5vw,16px);border-block:1px solid var(--rule);background:var(--bg);font-size:15px;white-space:nowrap}
+nav.scroll a{flex:none;text-decoration:none;font-weight:600}
+nav.scroll a:hover{color:var(--red)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+pre,.scroll{overflow-x:auto}
+/* the PR line */
+.line{position:relative;margin-top:30px;padding-top:6px}
+.track{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:0;position:relative}
+.track::before{content:"";position:absolute;left:0;right:0;top:15px;height:8px;background:var(--ink);border-radius:4px}
+.st{position:relative;padding:44px 10px 0 0}
+.st i{position:absolute;top:5px;left:0;width:28px;height:28px;border-radius:50%;background:var(--bg);border:6px solid var(--ink)}
+.st.gate i{border-color:var(--red)}
+.st.gate i::after{content:"";position:absolute;inset:4px;border-radius:50%;background:var(--red)}
+.st b{display:block;font-stretch:112%;font-size:16px;line-height:1.15;margin-bottom:4px}
+.st p{font-size:14px;line-height:1.4;margin:0 0 6px;color:var(--ink)}
+.st em{display:block;font-style:normal;font-size:13px;color:var(--grey);line-height:1.35}
+.token{position:absolute;top:13px;left:0;width:12px;height:12px;border-radius:50%;background:var(--red);box-shadow:0 0 0 3px var(--bg);animation:ride 9s linear infinite}
+@keyframes ride{0%{left:0}92%{left:calc(100% - 12px)}100%{left:calc(100% - 12px)}}
+@media(prefers-reduced-motion:reduce){.token{animation:none;display:none}}
+.loop{margin-top:22px;display:flex;align-items:center;gap:12px;font-size:15px;border:2px dashed var(--red);border-radius:6px;padding:10px 14px}
+.loop svg{flex:none}
+.legend{display:flex;flex-wrap:wrap;gap:8px 24px;margin-top:14px;font-size:14px;color:var(--grey)}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.dot{width:14px;height:14px;border-radius:50%;border:4px solid var(--ink);display:inline-block}
+.dot.r{border-color:var(--red);background:var(--red)}
+@media(max-width:900px){
+.track{grid-template-columns:minmax(0,1fr)}
+.track::before{left:11px;right:auto;top:0;bottom:0;width:8px;height:auto}
+.st{padding:0 0 18px 48px}
+.st i{top:0}
+.token{display:none}
+.head{grid-template-columns:minmax(0,1fr)}
+}
+/* generic */
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,4vw,48px)}
+.cols3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,3vw,36px)}
+@media(max-width:760px){.cols,.cols3{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--panel);border-top:3px solid var(--ink);padding:16px 18px}
+.panel.r{border-top-color:var(--red)}
+.panel h3{margin-top:0}
+ul,ol{padding-left:22px;margin:0 0 12px}
+li{margin-bottom:6px}
+.steps li{padding-left:4px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{font-stretch:112%;text-align:left;font-weight:800;border-bottom:2px solid var(--ink);padding:8px 10px 8px 0;vertical-align:bottom}
+td{border-bottom:1px solid var(--rule);padding:9px 10px 9px 0;vertical-align:top}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+td.bad{color:var(--red);font-weight:700}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 7px;border-radius:3px;border:1.5px solid var(--ink);white-space:nowrap;margin:0 4px 2px 0}
+.tag.r{border-color:var(--red);color:var(--red)}
+figure{margin:0}
+figcaption{font-size:14px;color:var(--grey);margin-top:8px;max-width:80ch}
+.map{min-width:760px;width:100%;height:auto;display:block}
+.map text{font-family:Archivo,system-ui,sans-serif;font-size:13px;fill:currentColor}
+.map .hl{fill:var(--red)}
+/* bars */
+.bars{display:grid;gap:6px;margin-top:8px}
+.bar{display:grid;grid-template-columns:minmax(0,17em) minmax(0,1fr) 5.2em;gap:12px;align-items:center;font-size:14px}
+.bar .t{height:18px;background:var(--rule);position:relative}
+.bar .t s{position:absolute;inset:0 auto 0 0;background:var(--ink);text-decoration:none}
+.bar.hot .t s{background:var(--red)}
+.bar .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:700}
+@media(max-width:600px){.bar{grid-template-columns:minmax(0,1fr) 4.6em}.bar .t{grid-column:1/-1;grid-row:2}}
+.rule{border:0;border-top:1px solid var(--rule);margin:0}
+.kicker{font-weight:700;margin:26px 0 8px;font-size:17px}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);font-weight:700;flex:none;max-width:40%}.stack td.n{text-align:right}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band top">
+<div class="wrap">
+<div class="head">
+<div>
+<h1>Neander v2: an agent-native coding product, built by agents that prove their work</h1>
+<p class="lead">Every test, spec and eval lives in a separate spec repo that a spec agent writes ahead of the app. Build agents turn its red tests green, and they can't edit the tests. Every PR rides one line of machine-checked gates: an import graph, a lint ruleset aimed at agent shortcuts, the pinned suite, a formal model of the tool-call protocol, a real Worker in workerd and a deployed turn on staging. Recurring mistakes become new gates, following Lauren Tan's rule: “make it a deterministic check instead of adding another line to your rules.”</p>
+</div>
+<div class="facts">
+<div><b>~1.0 s</b><span>the model's own first token (Haiku 5.5 from India, p50)</span></div>
+<div><b>+432 ms</b><span>what we add before a brand-new chat's first text (p50)</span></div>
+<div><b>180 ms</b><span>per tool call to the device, hosted (p50)</span></div>
+<div><b>10 / 10</b><span>planted protocol bugs caught by the Quint model</span></div>
+</div>
+</div>
+<p class="small muted" style="margin-top:18px">Status 2026-12-08: research phase, nothing committed, no app code yet. Timings are measured in hosted spikes (India client entering Cloudflare at Marseille) or marked unmeasured. The formal model has been run; the spec repo, lint ruleset, Harbor evals and ChatGPT sign-in are designs, not results. Practices come from Lauren Tan's talks and pstack, T3 Code at 6a6c84f990 and OpenCode at 05099eaa0b, read but not run. Positions come from a Fable vs Astra debate over four rounds.</p>
+</div>
+</header>
+
+<nav class="scroll" aria-label="Sections">
+<a href="#line">The PR line</a><a href="#product">What we're building</a><a href="#spec">Spec repo</a><a href="#e2e">E2E verification</a><a href="#laws">Laws</a><a href="#formal">Formal verification</a><a href="#lint">Lint</a><a href="#evals">Evals (Harbor)</a><a href="#chatgpt">ChatGPT sign-in</a><a href="#playbook">Playbook</a><a href="#perf">Performance</a><a href="#tradeoffs">Tradeoffs</a><a href="#next">Decisions and experiments</a>
+</nav>
+
+<section class="band" id="line">
+<div class="wrap">
+<h2>The PR line: nine stations, five hard gates</h2>
+<p>An agent can open a PR from intake alone. It reaches main only by passing every red signal. The oracles it is judged by (tests, specs, invariants, evals) live in another repo it can't write to, and the retro loop is how the line gets stricter over time.</p>
+<div class="line">
+<span class="token" aria-hidden="true"></span>
+<ol class="track">
+<li class="st"><i></i><b>Intake</b><p>Issue becomes a PR contract: laws, spec, blast radius. The spec agent has already written the failing test.</p><em>pstack architect, blast-radius</em></li>
+<li class="st"><i></i><b>Lease</b><p>Agent claims the packages its blast radius touches, so parallel agents don't collide.</p><em>import graph</em></li>
+<li class="st"><i></i><b>Build</b><p>Worktree per agent. It picks a red test from the current milestone and turns it green.</p><em>suite pinned by SHA, read-only</em></li>
+<li class="st gate"><i></i><b>Static gate</b><p>Types, import graph, a lint ruleset against agent shortcuts, Compiler zero bailouts, schema drift.</p><em>errors only, zero baseline</em></li>
+<li class="st gate"><i></i><b>Behaviour gate</b><p>The suite at the pinned SHA plus hidden CI-only tests; Quint trace replay; the runner crash fixture.</p><em>neander-spec, Quint</em></li>
+<li class="st gate"><i></i><b>Runtime gate</b><p>Real bundle booted in workerd; scripted Pi tool round trip; Chromium tests with real Vite plugins.</p><em>OpenCode verify-package</em></li>
+<li class="st gate"><i></i><b>Staging proof</b><p>Promoted artifact runs a real deployed turn and a migration smoke. Agent attaches evidence.</p><em>T3 release smoke</em></li>
+<li class="st gate"><i></i><b>Review</b><p>Cross-vendor adversarial review. A human reviews invariants, defaults and any loosened gate.</p><em>pstack interrogate</em></li>
+<li class="st"><i></i><b>Merge and promote</b><p>Promotion tests the exact app and suite pair, with each code mutant applied to the candidate.</p><em>no push-to-deploy</em></li>
+</ol>
+</div>
+<div class="loop"><svg width="28" height="20" viewBox="0 0 28 20" aria-hidden="true"><path d="M26 10a8 8 0 1 1-4-7" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M19 0l4 4-5 2" fill="none" stroke="currentColor" stroke-width="2.5"/></svg><span><b>Retro → static gate or spec test.</b> When an agent mistake happens twice, the spec agent writes a fixture from the real incident, the rule lands as an error, and a sweep agent cleans up old instances so agents stop copying them.</span></div>
+<div class="legend"><span><i class="dot r"></i>Hard gate: red means the PR stops</span><span><i class="dot"></i>Station: work, no verdict</span></div>
+</div>
+</section>
+
+<hr class="rule">
+
+<section class="band" id="product">
+<div class="wrap">
+<h2>What we're building, and where each millisecond goes</h2>
+<p>Neander is a coding agent. The Pi runtime runs in a Durable Object per chat, in the cloud. Commands run where the code lives: the user's machine through an npm daemon, or a cloud sandbox. Hosted git is GitLab behind our credential broker, greenfield Next.js apps deploy to the customer's own Vercel, and v1 model access is bring-your-own-key, plus ChatGPT sign-in that runs only on the user's device.</p>
+<div class="scroll">
+<figure>
+<svg class="map" viewBox="0 0 1100 380" role="img" aria-label="Runtime map: browser to edge Worker to ChatDO running Pi, then to ExecutorDO and the device daemon or cloud sandbox, with model providers, GitLab broker and Vercel at the side. Labels give measured hosted latency.">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<g fill="none" stroke="currentColor" stroke-width="2">
+<rect x="20" y="150" width="150" height="70" rx="4"/>
+<rect x="250" y="150" width="150" height="70" rx="4"/>
+<rect x="480" y="130" width="190" height="110" rx="4" stroke-width="4"/>
+<rect x="760" y="150" width="150" height="70" rx="4"/>
+<rect x="960" y="50" width="130" height="100" rx="4"/>
+<rect x="960" y="230" width="130" height="80" rx="4"/>
+<rect x="480" y="20" width="190" height="56" rx="4"/>
+<rect x="480" y="300" width="190" height="56" rx="4"/>
+<rect x="250" y="300" width="150" height="56" rx="4"/>
+<line x1="170" y1="185" x2="246" y2="185" marker-end="url(#ar)"/>
+<line x1="400" y1="185" x2="476" y2="185" marker-end="url(#ar)"/>
+<line x1="670" y1="185" x2="756" y2="185" marker-end="url(#ar)"/>
+<path d="M910 175 L935 175 L935 100 L956 100" marker-end="url(#ar)"/>
+<path d="M910 195 L935 195 L935 270 L956 270" marker-end="url(#ar)"/>
+<line x1="575" y1="130" x2="575" y2="80" marker-end="url(#ar)"/>
+<line x1="575" y1="240" x2="575" y2="296" marker-end="url(#ar)"/>
+<line x1="480" y1="328" x2="404" y2="328" marker-end="url(#ar)"/>
+</g>
+<text x="95" y="182" text-anchor="middle" font-weight="700">Browser</text><text x="95" y="200" text-anchor="middle">React 19, XState</text>
+<text x="325" y="182" text-anchor="middle" font-weight="700">Edge Worker</text><text x="325" y="200" text-anchor="middle">auth, routing</text>
+<text x="575" y="166" text-anchor="middle" font-weight="700">ChatDO</text><text x="575" y="186" text-anchor="middle">Pi (pi-durable)</text><text x="575" y="206" text-anchor="middle">session-core, deciders</text><text x="575" y="226" text-anchor="middle" class="hl">owns history + receipts</text>
+<text x="835" y="182" text-anchor="middle" font-weight="700">ExecutorDO</text><text x="835" y="200" text-anchor="middle">queue, redeliver</text>
+<text x="1025" y="78" text-anchor="middle" font-weight="700">Device daemon</text><text x="1025" y="96" text-anchor="middle">Seatbelt, journal</text><text x="1025" y="114" text-anchor="middle">npm, outbound WS</text><text x="1025" y="132" text-anchor="middle">ChatGPT tokens</text>
+<text x="1025" y="262" text-anchor="middle" font-weight="700">Cloud sandbox</text><text x="1025" y="280" text-anchor="middle">same ExecutionEnv</text>
+<text x="575" y="45" text-anchor="middle" font-weight="700">Model providers</text><text x="575" y="63" text-anchor="middle">BYOK, metered per attempt</text>
+<text x="575" y="324" text-anchor="middle" font-weight="700">Git broker → GitLab</text><text x="575" y="342" text-anchor="middle">≤300 s JWT, pinned push</text>
+<text x="325" y="324" text-anchor="middle" font-weight="700">Deploy target</text><text x="325" y="342" text-anchor="middle">customer's Vercel</text>
+<text x="208" y="172" text-anchor="middle" class="hl">138 ms</text>
+<text x="438" y="172" text-anchor="middle" class="hl">+240 cold</text>
+<text x="713" y="172" text-anchor="middle" class="hl">180 / call</text>
+<text x="590" y="110">model first token ~0.9 s</text>
+<text x="880" y="40" class="hl">WS, hibernates</text>
+</svg>
+<figcaption>Measured hosted p50s, no location hint: a 138 ms edge round trip from India, about 240 ms to create a new ChatDO and open Pi, about 180 ms per tool call from ChatDO to device and back, and 0.8 to 1.0 s for the model's own first token from a DO. A pending tool call survives a ChatDO reset because Pi replays it under the same task ID; it survives a socket drop because the ExecutorDO redelivers it and the daemon journal deduplicates it.</figcaption>
+</figure>
+</div>
+<div class="cols3" style="margin-top:28px">
+<div class="panel"><h3>Fixed by the user</h3><ul><li>Web app first; Pi in DOs; desktop app later</li><li>BYOK (Anthropic, OpenRouter) and ChatGPT sign-in like OpenCode; our gateway and credits later</li><li>Hosted git on GitLab, like Neander git today</li><li>Next.js templates; greenfield deploys to the customer's own Vercel</li><li>Test-driven: every test and eval in one spec repo, written by a spec agent</li><li>Device sandbox required; cloudflared tunnel still a candidate</li><li>Effect, TanStack Router, React 19 + Compiler, shadcn, state machines</li></ul></div>
+<div class="panel r"><h3>Changed by research</h3><ul><li>ChatGPT sign-in works only from the device: tokens in the OS keychain, requests from the daemon, behind a flag until OpenAI approves</li><li>Production neander_backend likely conflicts with OpenAI's terms: it signs in as the Codex CLI, keeps tokens on servers and calls from cloud hosts (needs legal review)</li><li>A pre-made spare chat doesn't pay for itself (measured)</li><li>Production git is Forgejo, so GitLab is a migration; production deploys to Cloud Run</li><li>pstack is Lauren Tan's, not gstack</li></ul></div>
+<div class="panel"><h3>Two customers of verification</h3><p class="small" style="margin:0">Agents that build <b>neander-v2 itself</b> need protocol, compatibility and runtime gates. The <b>product agent</b> that writes users' code needs an acceptance check that doesn't trust the agent's own success message. Both use the same primitives: locked oracles, fresh environments, real bytes. Both sets of tests and evals live in the spec repo.</p></div>
+</div>
+</div>
+</section>
+
+<hr class="rule">
+
+<section class="band" id="spec">
+<div class="wrap">
+<h2>Two repos: the spec repo leads, the app follows</h2>
+<p>All test source lives in <code>neander-spec</code>: unit and property tests, conformance tests, the formal laws, fault fixtures, lint-rule fixtures, the feature map and journeys, product-agent evals and hidden tests. A spec agent writes it and invariant owners review it. The app repo holds no tests. It keeps lint and graph rules, an adapter the suite drives, and one command, <code>pnpm spec</code>, that runs the visible suite at the pinned SHA against the agent's worktree. This is how test262 and the Web Platform Tests work.</p>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th></th><th>Spec repo (<code>neander-spec</code>)</th><th>App repo (<code>neander-v2</code>)</th></tr></thead>
+<tbody>
+<tr><td>Holds</td><td>Every test, spec, mutant, trace, fixture, journey and eval</td><td>Product code, lint and graph rules, the adapter, <code>pnpm spec</code></td></tr>
+<tr><td>Written by</td><td>The spec agent, reviewed by invariant owners (CODEOWNERS)</td><td>Build agents, gated by the PR line</td></tr>
+<tr><td>Can't touch</td><td>Product code</td><td>The suite. It's pinned by SHA, and adopting a new suite is part of an app PR</td></tr>
+<tr><td>Roadmap</td><td><code>milestones/mN.yaml</code>: the tests that must pass</td><td>Pick a failing test from the current milestone and turn it green</td></tr>
+<tr><td>Drives the other through</td><td>The <code>contracts</code> package and the adapter: <code>boot()</code>, <code>api</code>, <code>device</code>, <code>clock</code>, <code>faults</code>, <code>protocol</code></td><td>Issues filed against the spec repo when it believes a test is wrong</td></tr>
+</tbody>
+</table>
+</div>
+<div class="cols" style="margin-top:24px">
+<div>
+<h3>The loop</h3>
+<ol class="steps">
+<li><b>Spec agent, ahead of the app.</b> Sketch the contract (<code>architect</code>), write the test, and show it failing against the current app with the failure content quoted. Add it to the next milestone.</li>
+<li><b>Build agent.</b> Turn the red tests green. It may not change a test to match its implementation; if it thinks a test is wrong, it files an issue.</li>
+<li><b>Merge.</b> App CI runs the suite at the pinned SHA, plus hidden tests that run only in CI.</li>
+<li><b>After merge.</b> If covered code changed, the spec agent runs <code>maintain-formal-verification-skill</code>; nightly it runs <code>maintain-verification-skill</code> and drives every feature live. Product regressions become app issues.</li>
+<li><b>Retro.</b> A mistake seen twice becomes a lint or graph rule, or a new spec test.</li>
+</ol>
+</div>
+<div>
+<h3>Rules that stop the two repos deadlocking</h3>
+<ul>
+<li><b>Release only the pair CI tested.</b> An app PR runs against both its current and the candidate suite SHA, and adopts the new SHA in the same PR.</li>
+<li><b>Adapter hooks are additive and versioned.</b> A missing hook fails setup explicitly, and never counts as the failure a new test must show.</li>
+<li><b>Promise first, then the contract.</b> The owner approves the promise in plain words; the hook lands under the old pin before the test that uses it.</li>
+<li><b>Hidden tests come with a repair path.</b> A failing hidden case is reduced to a public replay (law, minimal events, expected vs actual) and retired from the hidden set.</li>
+<li><b>Gates for a spec PR:</b> each new test fails for the predicted reason; it passes the “two imagined edits” (catches broken behaviour, survives a refactor); evals are preregistered, blinded, with a control arm and k ≥ 2.</li>
+</ul>
+</div>
+</div>
+<h3>Which pstack skill does what</h3>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>Skill</th><th>What it does</th><th>Who runs it</th></tr></thead>
+<tbody>
+<tr><td><code>create-verification-skill</code></td><td>A <code>verify</code> skill (launch, doctor, drive, evidence, cleanup) and a feature map: one file per user-facing feature, with how to reach it and drive it. “Never weaken the journey to make it pass.”</td><td>Spec agent; the app keeps a thin launch/doctor skill</td></tr>
+<tr><td><code>maintain-verification-skill</code></td><td>Drives every feature live and separates doc drift, harness gaps and product regressions. Never edits product code.</td><td>Spec agent, nightly</td></tr>
+<tr><td><code>create-formal-verification-skill</code></td><td>Picks the riskiest promise, writes a check that is shown failing on a broken variant, records the covered code and a sync commit.</td><td>Spec agent, once per invariant group</td></tr>
+<tr><td><code>maintain-formal-verification-skill</code></td><td>Diffs covered code since the sync commit and updates the model “from the code, not from the result”. This is how the formal model keeps up as the code grows.</td><td>Spec agent, on every app merge touching covered paths</td></tr>
+<tr><td><code>tdd</code></td><td>For bug fixes: failing test first, quoting the failure content, not the assertion.</td><td>Build agents</td></tr>
+<tr><td><code>blast-radius</code></td><td>Proves the one fact a change is safe because of, by running code.</td><td>Intake</td></tr>
+<tr><td><code>interrogate</code></td><td>Adversary models try to break a change; only findings proven by a run survive.</td><td>Review, with a GPT reviewer added</td></tr>
+<tr><td>poteto-mode <code>eval</code></td><td>Preregister, control arm, k ≥ 2 with pass^k, a blinded judge from another vendor; candidates never see the words eval, test, judge or rubric.</td><td>Product-agent evals and hidden tests</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+
+<hr class="rule">
+
+<section class="band" id="e2e">
+<div class="wrap">
+<h2>End-to-end verification: an agent's “done” is evidence, not a claim</h2>
+<div class="cols">
+<div>
+<h3>Agents building neander-v2</h3>
+<ul>
+<li><b>Boot what ships.</b> Wrangler dry-run bundle, no Bun or Node globals, Miniflare SQLite DO, migrations, prompt admission, then a scripted Pi tool round trip. OpenCode added this after its SDK failed to boot even though its source tests passed.</li>
+<li><b>Crash fixture.</b> A two-process fixture command appends a line and may leave a child behind. Kill the runner after the claim, after the spawn but before the child is registered, and after the append but before the receipt, with two restarts and a second chat asking to write. The suite checks the launch log, the reopened journal, the files and the process table itself.</li>
+<li><b>Replay and reopen.</b> Feed raw provider transcripts through the real adapter and store, then reopen the same storage in a fresh scope and assert recovery (T3).</li>
+<li><b>Deterministic world.</b> TestClock, any external fetch fails the test, scripted LLM, replay-only cassettes, waiting on milestones instead of sleeping.</li>
+<li><b>Staging turn.</b> The promoted artifact runs one real deployed turn and a migration smoke before production.</li>
+</ul>
+</div>
+<div>
+<h3>The product agent verifying users' code</h3>
+<ul>
+<li><b>Held-out acceptance test.</b> The failing test lives outside the agent's writable checkout and runs in a fresh disposable environment. Compare the resulting bytes.</li>
+<li><b>After-run hook.</b> Pi's <code>afterRun</code> runs the tests after any run that edited files, and starts a fix run when they fail (pi-durable example 32).</li>
+<li><b>Preview proof.</b> Deploy the chosen SHA to a preview, then smoke-test the flows from the feature map: Tan's sitemap of every feature from the user's view.</li>
+<li><b>Lying-agent test.</b> A fixture agent that merely claims success must fail the external check.</li>
+<li><b>Honest unknowns.</b> When a result is lost after a possible effect, the transcript says “we lost contact after it might have succeeded”. That blocks further changes to the workspace until it is settled, by evidence or by the user.</li>
+</ul>
+</div>
+</div>
+</div>
+</section>
+
+<hr class="rule">
+
+<section class="band" id="laws">
+<div class="wrap">
+<h2>Laws, spec, blast radius: the contract every PR declares</h2>
+<p>From the whiteboard. <b>Laws</b> are the invariants a change must keep. <b>Spec</b> is the Quint model, where each action is an input the suite feeds or an output the app must emit. <b>Blast radius</b> is the set of packages the change reaches in the import graph, plus the one fact it is safe because of. Laws 1 to 5 are the workspace protocol and are checked in Quint; laws 6 to 9 are enforced by types, graph rules and tests. Owners for each law are still to be assigned.</p>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>Law</th><th>How it's enforced</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td>1. A call launches at most once, and only with the arguments that were admitted</td><td><span class="tag r">Quint, run</span><span class="tag">crash fixture</span><span class="tag">argument digest</span></td><td>B2 duplicated 10/10 under both retry policies</td></tr>
+<tr><td>2. An unknown outcome freezes all workspace changes, across chats, including fresh IDs; admission is one transaction</td><td><span class="tag r">Quint, run</span><span class="tag">runner fixture</span></td><td>T6-E: the model retried under a new ID and duplicated</td></tr>
+<tr><td>3. One process tree, parent and every descendant, changes a workspace at a time</td><td><span class="tag r">Quint, run</span><span class="tag">quiescence check</span></td><td>An epoch fence can't stop a surviving child</td></tr>
+<tr><td>4. Results are bound to call, claiming epoch and reporting epoch; receipts are immutable and truthful</td><td><span class="tag r">Quint, run</span><span class="tag">receipt payload compared</span></td><td>Stale replies after reconnect</td></tr>
+<tr><td>5. Every unknown is eventually settled: by the journal, process tree and checkout, or by the user</td><td><span class="tag r">Quint safety, run</span><span class="tag">liveness, unrun</span></td><td>Otherwise a laptop sleeping mid-command freezes the workspace</td></tr>
+<tr><td>6. Grants reach only their repo and operation; only the broker resolves raw keys</td><td><span class="tag">branded types</span><span class="tag">import rules</span><span class="tag">secret canary</span></td><td>Tenant and credential leaks</td></tr>
+<tr><td>7. The journal is unwritable from the sandbox</td><td><span class="tag">OS escape test in CI</span></td><td>Sandboxed code could otherwise forge receipts</td></tr>
+<tr><td>8. session-core and domain import no platform APIs, clock or randomness</td><td><span class="tag">graph rule</span><span class="tag">lint</span></td><td>Keeps a local runtime one adapter away</td></tr>
+<tr><td>9. A revoked device gets no new dispatches; external funding (BYOK, ChatGPT plan) never debits Neander credits</td><td><span class="tag">conformance test</span><span class="tag">exhaustive payer types</span></td><td>Revocation during partition; future ledger</td></tr>
+</tbody>
+</table>
+</div>
+<p class="small muted" style="margin-top:12px">Graph rules must be shown failing too: each gets a code mutant that adds a forbidden import and must turn the app's lint red. Tan's team used TLA+ for one protocol and Lean for one library, and calls formal verification “certainly not a silver bullet”.</p>
+</div>
+</section>
+
+<hr class="rule">
+
+<section class="band" id="formal">
+<div class="wrap">
+<h2>Formal verification: ten planted bugs, ten caught, one weak assumption found</h2>
+<p>A Quint model of the workspace protocol lives in the spec repo. One command, <code>check.sh</code>, runs it in about a minute: 20,000 random runs of up to 50 steps over a small world of 2 chats, 3 calls and 2 runner crashes. It found no way to break laws 1 to 5. Each planted bug flips one design switch, and the check must catch it, so we know the laws can fail. Fable wrote version 2 after Astra's fourth critique; I reran it and all 21 checks pass.</p>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>Planted bug (one switch flipped)</th><th>Caught by</th><th class="n">Steps</th></tr></thead>
+<tbody>
+<tr><td>The workspace isn't frozen when a call is sent, so the model's retry under a fresh ID is admitted</td><td>Law 2: no change applied twice</td><td class="n">24</td></tr>
+<tr><td>Two chats admit calls without one atomic admission</td><td>Law 2: an unknown freezes the workspace</td><td class="n">6</td></tr>
+<tr><td>A resend with the same call ID and different arguments is launched</td><td>Law 1</td><td class="n">8</td></tr>
+<tr><td>The claim is journaled after the command starts</td><td>Law 1</td><td class="n">8</td></tr>
+<tr><td>The next call starts before the last process tree has finished</td><td>Law 3</td><td class="n">22</td></tr>
+<tr><td>The parent exiting is taken as “done” while a child still runs</td><td>Law 3</td><td class="n">20</td></tr>
+<tr><td>Only registered children count; one spawned just before a crash is missed</td><td>Law 4</td><td class="n">13</td></tr>
+<tr><td>Recovery assumes “did not run” when it can't tell</td><td>Law 4 (15 steps) and law 5</td><td class="n">12</td></tr>
+<tr><td>Results aren't bound to call and epoch</td><td>Law 4</td><td class="n">9</td></tr>
+<tr><td>One epoch is used for both the claim and the report</td><td>Law 4</td><td class="n">11</td></tr>
+</tbody>
+</table>
+</div>
+<p class="small" style="margin-top:10px"><b>Every interesting state is reached</b>, or the check fails: unknown, settled as not run, settled as ran, user decided, child outlives runner, second crash, changed resend refused, admission refused. Version 1 never reached an unknown at all.</p>
+
+<div class="cols" style="margin-top:20px">
+<div>
+<h3>What changed after Astra's fourth round</h3>
+<ul>
+<li><b>Recovery reads only what the daemon can observe:</b> its journal, whether the call's process tree is alive, and the checkout. Version 1 read a hidden effect counter no real daemon has.</li>
+<li><b>Anything with an effect outside the checkout goes to the user.</b> The workspace stays frozen until they decide. The promise now says the system doesn't always know.</li>
+<li><b>Law 5 states its fairness premises:</b> the daemon keeps doing local work and reconnecting, and delivered messages are eventually accepted. The user isn't assumed to act. Astra's starvation trace is a test.</li>
+<li><b>New behaviours:</b> a second crash, a changed-argument resend, two chats racing to admit.</li>
+</ul>
+</div>
+<div>
+<h3>Two rigs replay the same traces against the app</h3>
+<ul>
+<li><b>Decider conformance:</b> the suite feeds inputs through <code>adapter.protocol.workspace</code> and compares every emitted output, refusals included, with the trace. It never supplies an output itself; version 1 did, so a daemon that never spawned could pass.</li>
+<li><b>Runner fixture:</b> the real daemon and real processes, observed independently: a launch log outside the checkout, the journal reopened after each kill, checkout contents, the OS process table.</li>
+<li><b>Promotion needs fresh evidence:</b> the exact candidate app and suite pair passes both rigs, each code mutant applied to the candidate produces its named failure, and if covered code or dependencies changed, the spec agent's maintain pass ran on this candidate. A stale mutant blocks promotion, never a merge; repairs are allowed while stale.</li>
+</ul>
+</div>
+</div>
+
+<h3>The weakest assumption, as the model prints it</h3>
+<p>The new planted bug “a child spawned just before a crash is missed” produces this trace (random-search noise removed):</p>
+<ol class="steps">
+<li>Chat B finds the workspace free and sends call 3, a file edit. The dispatcher admits it.</li>
+<li>The runner journals a claim for call 3, then spawns its command.</li>
+<li>The runner crashes and restarts. Call 3 has a claim and no receipt, so it becomes “unknown”.</li>
+<li>The runner sees no live process for call 3 (one is in fact still running) and an unchanged checkout, so it settles call 3 as “did not run”.</li>
+<li>The leftover child makes the edit and exits.</li>
+<li>The runner reports “did not run”, and the dispatcher records it.</li>
+</ol>
+<p><b>The user is told the edit didn't run, and it did.</b> The real protocol avoids this only if the claim carries a label that lets a restarted daemon find the call's whole process tree. Linux has cgroups for that; macOS has none, and no macOS mechanism has been verified. The Seatbelt sandbox decision depends on the same answer, so it is the first experiment below.</p>
+<blockquote><p>Shipped with every result: “This check explored a small model of the workspace protocol: 2 chats, 3 calls, 2 runner crashes, random runs of 50 steps. It did not find a way to break the laws, and it did find each of the ten planted breaks. That is evidence about the design, not proof about the product. … It assumes the daemon can find every process a command left behind, which is not yet verified on macOS. Random runs can miss a rare ordering; the exhaustive check and the ‘every unknown is eventually settled’ property need Java and have not been run.”</p></blockquote>
+<pre>neander-spec/formal/workspace-protocol/
+  workspace.qnt          model, laws, break_* modules
+  mapping.yaml           each action: input or output ↔ contract message ↔ adapter call
+  coverage.yaml          covered app paths, sync commit, bounds, assumptions, tool versions
+  mutants/*.patch        code mutants, each naming the law it must break
+  traces/corpus/         one trace per state that must be reached
+  traces/breaks/         the counterexample for each planted break
+  traces/regressions/    every real counterexample, kept forever
+  check.sh, explain.mjs  one command; counterexamples as plain steps</pre>
+</div>
+</section>
+
+<hr class="rule">
+
+<section class="band" id="lint">
+<div class="wrap">
+<h2>Lint: make the shortcut the wrong path, then ban what's left</h2>
+<p>Tan: “agents love taking shortcuts… design a framework such that the shortcut… is the right path.” Architecture removes whole classes of mistake first (one paved path per task, a layer graph, feature folders, adapters only at the edges, state machines, tagged errors). Lint catches the rest. Nothing here has run yet; the counts are what T3 Code and OpenCode accumulated without these rules.</p>
+<div class="cols">
+<div class="panel r">
+<h3>Rules about the rules</h3>
+<ul class="small">
+<li><b>Errors only.</b> No warning level: a rule is an error or deleted. Both source repos left rules as warnings that never failed CI.</li>
+<li><b>Zero baseline.</b> Every rule is an error from the first commit. A later rule caps existing instances per file, then a sweep agent removes them.</li>
+<li><b>Proven on a real mistake.</b> Each rule's fixture holds the incident that created it, in the spec repo, and fails before the rule exists.</li>
+<li><b>The message names the replacement</b>, e.g. “use <code>decodeJson(Schema)</code> from <code>@neander/contracts/json</code>”.</li>
+<li><b>Exceptions are path-scoped in config.</b> A per-line exception needs a reason, an expiry and an owner; CI fails if a package's suppression count rises.</li>
+<li><b>A class counts once it has happened twice.</b> Loosening any gate needs a verifier's proof and a human countersign.</li>
+</ul>
+</div>
+<div class="panel">
+<h3>The loop that keeps it alive</h3>
+<ol class="small">
+<li>Agents log suspected shortcuts to <code>rules/candidates.md</code> instead of quietly working around them.</li>
+<li>Morning review: read the landed commits, then revert or add a rule.</li>
+<li>At the second occurrence: a fixture from the real incident, the rule as an error with a cap, a sweep, then the cap comes off.</li>
+<li>A rule whose mistake is now structurally impossible is deleted.</li>
+</ol>
+<p class="small" style="margin:0"><b>Stays judgment, not lint:</b> whether a type guard checks what it claims, paired booleans that should be a union, naming, whether an abstraction pays, tautological tests.</p>
+</div>
+</div>
+<div class="scroll" style="margin-top:20px">
+<table class="stack">
+<thead><tr><th>Shortcut</th><th>Rules (all errors)</th><th>Evidence</th></tr></thead>
+<tbody>
+<tr><td>Type escapes</td><td><code>strict</code>, <code>noUncheckedIndexedAccess</code>, <code>exactOptionalPropertyTypes</code>; no <code>any</code>, no <code>!</code>, no <code>@ts-ignore</code>; <code>as</code> only as <code>as const</code> or inside decoders; exhaustive switches; no floating promises</td><td>T3: ~1,180 <code>!.</code>, 518 <code>as unknown as</code>. OpenCode turned off index checks in 22 packages</td></tr>
+<tr><td>Swallowed errors</td><td>No empty <code>catch</code>, <code>Effect.ignore</code>, constant fallbacks or <code>?? ""</code> on parse results (finalizers excepted); retries only with a named policy</td><td>925 <code>Effect.ignore</code> and 794 empty catches across both repos</td></tr>
+<tr><td>Nondeterminism</td><td>Date, randomness, timers, fetch, console and UUIDs only through injected services; no timers in components</td><td>Tan traced timer “quick fixes” to jank at Cursor</td></tr>
+<tr><td>Boundary leaks</td><td>Layer graph, no cycles, no deep imports, no barrels; no platform APIs in core; no module state in Workers; tools only through the executor gateway; only the broker reads secrets</td><td>Neither repo has a repo-wide graph gate; Dune does</td></tr>
+<tr><td>Unvalidated I/O</td><td><code>JSON.parse</code> only in <code>decodeJson(Schema)</code>; env only in <code>config/</code>; <code>fetch</code> only in <code>transport/</code>; <code>typeof</code> only in decoders</td><td>T3 / OpenCode: 310 / 430 bare parses, 350 / 615 raw env reads</td></tr>
+<tr><td>Effect misuse</td><td>Effect language-service diagnostics as errors; <code>Effect.runPromise</code> only in composition roots</td><td>OpenCode wrote rules it never ran</td></tr>
+<tr><td>React shortcuts</td><td>No <code>useEffect</code> outside <code>ui-runtime</code>; Compiler zero bailouts; no manual memo; no raw DOM listeners</td><td>T3: 837 <code>useEffect</code>. Dune bans it</td></tr>
+<tr><td>Comments</td><td>Only license headers, external quirks with a link, public API docs, <code>TODO(#issue, date)</code></td><td>Dune bans ~99% of comments</td></tr>
+<tr><td>Size</td><td>600 lines per file, 60 per function, 2 params, depth 3, complexity 10 (proposals, calibrate after milestone 1)</td><td>T3's orchestrator: 12,247 lines</td></tr>
+<tr><td>Copies and dead code</td><td>jscpd: any new clone of 30+ tokens; knip with types on</td><td>“the third <code>isRecord</code> this week” (Tan)</td></tr>
+<tr><td>Test cheating (spec repo)</td><td>No <code>.only</code>; skip, retry and timeout need <code>quarantine(#issue, expiry)</code>; no real-time waits, polling or module mocking; no <code>toBeTruthy</code>-style assertions; assert error types, not messages</td><td>“Don't mock what you can run” (Tan)</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+
+<hr class="rule">
+
+<section class="band" id="evals">
+<div class="wrap">
+<h2>Evals with Harbor: Harbor grades, Neander's real daemon executes</h2>
+<p>Harbor is the Terminal-Bench harness: containerised tasks, agents, verifiers and rewards. After four rounds, Fable and Astra agree it should not execute our tool calls. A bridge that turns device frames into Harbor <code>exec</code> calls would itself decide redelivery, journal durability and child ownership, the daemon's hardest jobs, and a run through it would grade the bridge. Nothing here has run.</p>
+<div class="cols3">
+<div class="panel"><h3>Harbor owns</h3><ul class="small"><li>Frozen build-agent tasks on pinned app snapshots, with the target spec tests as verifier</li><li>Independent grading for both kinds of eval</li><li>Provisioning: container, seeded Next.js starter, resource and network limits</li></ul></div>
+<div class="panel"><h3>Neander owns</h3><ul class="small"><li>Tool execution: the real daemon runs in the task container and dials the staging Worker through Harbor's network allowlist</li><li>Scripted transcripts and disconnect cases (lost receipt, daemon kill) against that same daemon</li></ul></div>
+<div class="panel r"><h3>Verifier rules</h3><ul class="small"><li>Separate verifier mode, set explicitly: omitting it selects shared mode</li><li>Never build candidate code next to private tests; run the app as an isolated service and drive it with Playwright</li><li>Rewards, images and verifier logs stay unreadable to candidates</li></ul></div>
+</div>
+<div class="cols" style="margin-top:20px">
+<div>
+<h3>First check (Astra's, adopted)</h3>
+<p>Grade one known-good and one known-bad artifact three times each, with a private canary: all six grades must match and the candidate must not read the canary. Replay one lost-receipt turn through the real daemon and check launches, receipts and file contents. Set a budget for sandbox minutes and tokens first, count infrastructure failures apart from agent failures, and keep first attempts.</p>
+</div>
+<div>
+<h3>Limits stated with every result</h3>
+<ul>
+<li>A Linux container says nothing about the macOS Seatbelt sandbox; the escape tests do.</li>
+<li>Anything produced through a stand-in executor is labelled “artifact quality only”.</li>
+<li>Whether the allowlist holds on the chosen sandbox provider is unverified.</li>
+</ul>
+</div>
+</div>
+</div>
+</section>
+
+<hr class="rule">
+
+<section class="band" id="chatgpt">
+<div class="wrap">
+<h2>ChatGPT sign-in: OpenCode's flow, but tokens and requests stay on the device</h2>
+<p>OpenAI's Sign in with ChatGPT terms (effective 2026-11-04) require tokens stored locally under the user's control, requests from the user's local runtime, the app's own name, and no charge for plan use. Paid or hosted apps go through an interest form. We copy OpenCode's flow and keep everything on the device.</p>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th></th><th>OpenCode</th><th>neander_backend today</th><th>neander-v2</th></tr></thead>
+<tbody>
+<tr><td>Client</td><td><code>dynamic_agent_client</code>, named “OpenCode”</td><td class="bad">The Codex CLI's client ID</td><td><code>dynamic_agent_client</code> at registration as “Neander”, then the issued ID</td></tr>
+<tr><td>Flow</td><td>PKCE, loopback callback, plan scope required</td><td>Desktop PKCE; web runs the Codex CLI device-code flow on the server</td><td>pi-ai <code>openaiChatGPTOAuth</code>, PKCE on <code>127.0.0.1</code>, plan scope required</td></tr>
+<tr><td>Endpoint</td><td><code>api.openai.com/v1</code></td><td><code>chatgpt.com/backend-api/codex</code></td><td><code>api.openai.com/v1</code></td></tr>
+<tr><td>Tokens kept</td><td>Local SQLite</td><td class="bad">Sealed in the backend DB; exported to cloud hosts</td><td>OS keychain on the device; never reach a DO, backend, sandbox or log</td></tr>
+<tr><td>Requests come from</td><td>The local process</td><td class="bad">Desktop and Neander-operated cloud hosts</td><td>The daemon, relaying deltas to the ChatDO; later the desktop app runs Pi locally</td></tr>
+</tbody>
+</table>
+</div>
+<div class="cols" style="margin-top:20px">
+<div>
+<h3>Design</h3>
+<ul>
+<li><b>Route:</b> <code>ModelRoute { payer: "subscription", location: "device" }</code>. The ChatDO sends a generate frame; the daemon makes the streaming call.</li>
+<li><b>If OpenAI doesn't count a hosted Pi loop as the user's runtime,</b> subscription turns run the Pi loop on the daemon and sync events to the DO.</li>
+<li><b>Free to use:</b> works on Neander's free tier and never debits credits (law 9). A usage-limit 429 pauses the turn and links to ChatGPT's usage page.</li>
+<li><b>Gate:</b> a flag, off in production until OpenAI approves the exact sequence, including who starts retries. An acknowledgement of the form doesn't count. Hosted v1 ships BYOK until then.</li>
+</ul>
+</div>
+<div>
+<h3>When the device is offline</h3>
+<ul>
+<li><b>Before sending:</b> keep the draft and show “Connect your device to use ChatGPT”. No provider call.</li>
+<li><b>After sending:</b> keep partial output, mark the turn interrupted, reconcile the device's attempt record on reconnect.</li>
+<li><b>Never</b> replay automatically, switch payer silently or spend Neander credits. A new payer means a new turn.</li>
+<li><b>Drill:</b> a fake provider that counts calls; disconnect before Send and after the provider accepts. Pass: zero calls, then exactly one call and an interruption.</li>
+</ul>
+</div>
+</div>
+<p class="small muted">The red cells are why production neander_backend likely conflicts with the terms in three ways. That is an inference from the code and needs legal review.</p>
+</div>
+</section>
+
+<hr class="rule">
+
+<section class="band" id="playbook">
+<div class="wrap">
+<h2>The playbook, in Dune order: design first, text rules last</h2>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>Layer</th><th>Practice</th><th>From</th></tr></thead>
+<tbody>
+<tr><td>Design</td><td>One import graph enforced by CI from the first commit: contracts → domain → session-core → worker. Neither repo has a repo-wide gate.</td><td>Tan (Dune graph analyzer), OpenCode, T3</td></tr>
+<tr><td>Design</td><td>Shared Effect Schema contracts with branded IDs; tolerant decoding for additive variants; old-client fixtures; generated client with a drift check.</td><td>T3, OpenCode</td></tr>
+<tr><td>Design</td><td>Commit order is publication order: state, receipt and outbox in one DO transaction.</td><td>T3 (6108ef3d3d)</td></tr>
+<tr><td>Design</td><td>Receipts bind ID + kind + target + input digest. Every effect is classified in one total map: replay-safe, process-bound, or unknown-on-loss.</td><td>T3, including its anti-practices</td></tr>
+<tr><td>Design</td><td>One authorization gateway with a scope table typed <code>satisfies Record&lt;Method, Scope&gt;</code>, tested against the real routes.</td><td>T3; OpenCode as the counter-example</td></tr>
+<tr><td>Design</td><td>Ban whole patterns: <code>useEffect</code> in product code, cross-boundary imports, about 99% of comments.</td><td>Tan (Dune)</td></tr>
+<tr><td>Checks</td><td>Lint rules only from demonstrated failures, fixture-tested, errors not warnings, and actually run by CI.</td><td>Tan, T3, OpenCode anti-practices</td></tr>
+<tr><td>Checks</td><td>No real-clock waits, wall-clock reads, or test retries without an issue-linked quarantine. React Compiler: zero bailouts.</td><td>T3</td></tr>
+<tr><td>Checks</td><td>One compiler locally and in CI; <code>noUncheckedIndexedAccess</code> on; DO SQLite rules (transaction, no nesting, ≤100 bindings).</td><td>OpenCode</td></tr>
+<tr><td>Tests</td><td>All tests in the spec repo; boot the real Worker; deterministic time and I/O; replay and reopen; migrations tested from historical state.</td><td>User decision, OpenCode, T3</td></tr>
+<tr><td>Tests</td><td>Property-based UI testing, plus a fuzzer after each release that opens auto-merged fix PRs.</td><td>Tan (Bombadil, Cursor fuzzing)</td></tr>
+<tr><td>Delivery</td><td>One required aggregate check that fails on unexplained skips; promote one artifact; typed flags; bot auto-merge only for an exact changed-file set.</td><td>T3, OpenCode</td></tr>
+<tr><td>Text</td><td>Short agent instructions: worktree, proof of behaviour, matching test skill. Review policy loaded from the trusted base SHA. Record action provenance from day one.</td><td>T3, OpenCode, pstack</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+
+<hr class="rule">
+
+<section class="band" id="perf">
+<div class="wrap">
+<h2>Performance: the model's first token dwarfs what we add, but a new chat still costs ~430 ms</h2>
+<p>Hosted run with a real model (claude-haiku-5-5, one-word answer, thinking off, 16-token cap), from an India laptop entering Cloudflare at Marseille. 29 samples per cell, 0 failures in 343 prompts. No location hint unless stated. The red bar is the path every new chat takes today.</p>
+<h3>Time to first text, p50</h3>
+<div class="bars" id="bars1"></div>
+<h3>What we add on top of the model (first text minus the provider's own time), p50 / p95 ms</h3>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>Chat</th><th class="n">No hint</th><th class="n">Western Europe</th><th class="n">Eastern N. America</th><th class="n">Asia-Pacific</th></tr></thead>
+<tbody>
+<tr><td>Brand-new, created on submit</td><td class="n">432 / 549</td><td class="n">499 / 593</td><td class="n">450 / 714</td><td class="n">762 / 926</td></tr>
+<tr><td>Spare opened 5 s before</td><td class="n">190 / 210</td><td class="n">202 / 271</td><td class="n">281 / 316</td><td class="n">374 / 466</td></tr>
+<tr><td>Spare idle ≥10 min</td><td class="n">307 / 366</td><td class="n">291 / 510</td><td class="n">392 / 538</td><td class="n">436 / 508</td></tr>
+</tbody>
+</table>
+</div>
+<h3>Tool call round trip by placement, p50 (scripted model, daemon on the laptop)</h3>
+<div class="bars" id="bars2"></div>
+<div class="cols" style="margin-top:24px">
+<div>
+<h3>Against the two gates</h3>
+<ul>
+<li><b>Fable's gate</b> (we add ≤300 ms p50, ≤600 ms p95 over a direct call): a brand-new chat fails at every placement. A spare passes with no hint, Western Europe or Eastern North America; Asia-Pacific fails even with one.</li>
+<li><b>Astra's gate</b> (a spare must save ≥200 ms at p95): after 10+ minutes idle a spare has been evicted and saves only 183, 82 and 177 ms where Fable's gate passes. <b>So no spare by default</b>: submit in one round trip and show a pending state.</li>
+<li>A spare kept warm saves 322 to 461 ms at p95, but needs keep-alive traffic that wasn't costed.</li>
+</ul>
+</div>
+<div>
+<h3>Where the time goes</h3>
+<ul>
+<li>Creating the DO and opening Pi costs about 240 ms; reopening an evicted spare gives back about 115 ms of it.</li>
+<li>From the model's first token to the committed answer in the stream: 5 to 7 ms on the DO clock.</li>
+<li>The model's own first token is 0.8 to 1.0 s at p50 from anywhere, and its 1.3 to 1.9 s p95 is larger than every overhead we add.</li>
+<li>Placement moves model time by at most ~100 ms (Eastern N. America best) but tool calls by 150 to 250 ms each. The Asia-Pacific hint put DOs in Hong Kong, Tokyo, Singapore, Osaka and Seoul, never India. The default (near the entry colo) is best from here.</li>
+<li>Bundle with the Anthropic SDK: 1.66 MiB (336 KiB gzip), 56 ms Worker startup.</li>
+</ul>
+</div>
+</div>
+<p class="small muted" style="margin-top:12px"><b>Not measured:</b> an OpenAI control, the Western N. America hint, a real browser or HTTP/2 client, cold TLS connections, isolate cold start, longer streamed answers, real-model tool calls, thinking, prompt caching, concurrency. <b>Tunnel:</b> the hosted cloudflared test stopped at its permission check because the Wrangler login lacks Tunnel and Workers VPC permissions; nothing was created. Local workerd for comparison: about 8 ms per tool call inside Pi. The ExecutorDO hibernates after about 10 s idle; waking adds 30 to 40 ms.</p>
+</div>
+</section>
+
+<hr class="rule">
+
+<section class="band" id="tradeoffs">
+<div class="wrap">
+<h2>Every performance tradeoff, with what it buys and what it costs</h2>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>Choice</th><th>Buys</th><th>Costs</th><th>Evidence</th><th>Current call</th></tr></thead>
+<tbody>
+<tr><td>Pi in a DO (vs local runtime)</td><td>Durable chats, multi-device, runs while the laptop sleeps, one deploy</td><td>~180 ms per tool call to the device; a 10-tool turn ≈ 2.0 s hosted vs 95 ms on local workerd</td><td>Measured</td><td>DO for web; keep core platform-free so desktop can host Pi locally</td></tr>
+<tr><td>locationHint</td><td>Up to ~100 ms less model time (Eastern N. America)</td><td>150 to 250 ms more per tool call from India; Asia-Pacific lands in East Asia</td><td>Measured, one client</td><td>No hint by default; revisit per region with nearby clients</td></tr>
+<tr><td>Spare pre-created ChatDO</td><td>190 vs 432 ms added when only seconds old</td><td>Saves only 82 to 183 ms at p95 after 10+ min idle; idle DOs; uncosted keep-alive</td><td>Measured</td><td>No spare by default</td></tr>
+<tr><td>Single-round-trip submit with a pending state</td><td>One hop; the prompt is never shown as sent before it's durable</td><td>Receipt at 465 ms p50 on a brand-new chat</td><td>Measured</td><td>Baseline</td></tr>
+<tr><td>Commit every event before streaming</td><td>Nothing streamed is ever lost</td><td>5 to 7 ms first token to committed answer; longer streams untested</td><td>Measured, 1-token answers</td><td>Accept; batch where Pi allows</td></tr>
+<tr><td>Hibernatable WebSocket</td><td>No duration billing while idle</td><td>+30 to 40 ms on the first message after ~10 s idle</td><td>Measured</td><td>Accept</td></tr>
+<tr><td>Heartbeat 1 s ping + 1 s timeout</td><td>Half-open connection detected in ~2.3 s</td><td>Traffic and wakeups on idle devices</td><td>Measured</td><td>Tune per device state</td></tr>
+<tr><td>Redeliver + journal + same-ID retry</td><td>Exactly once in every drop scenario except B2</td><td>A journal write per call (unmeasured); reconnect ~0.8 to 0.9 s</td><td>Measured 10/10 per cell</td><td>Adopt</td></tr>
+<tr><td>Unknown freezes the workspace</td><td>No silent duplicate effects</td><td>A frozen workspace until settled; outside-the-checkout effects need the user</td><td>Quint v2, run</td><td>Adopt; settle from journal, process tree and checkout, else ask</td></tr>
+<tr><td>Seatbelt + egress allowlist proxy</td><td>No exfiltration, no ~/.ssh, no stray writes</td><td>Spawn overhead and proxied installs (unmeasured); may break the Next.js toolchain; needs process-tree tracking on macOS</td><td>Unmeasured</td><td>First fixture: install, build and dev under the profile</td></tr>
+<tr><td>Outbound WSS vs cloudflared tunnel</td><td>WSS: presence, hibernation, measured. Tunnel: no custom broker</td><td>Tunnel: provisioning per device, Access, no presence</td><td>WSS measured; tunnel blocked on permissions</td><td>Run the hosted tunnel test after re-authorising Wrangler</td></tr>
+<tr><td>Effect everywhere</td><td>Typed errors, scopes, cancellation, TestClock</td><td>Bundle and startup against the 1 s and 64 MiB limits; spike now 1.66 MiB with the Anthropic SDK, 56 ms startup</td><td>Partly measured</td><td>Measure in the workerd boot gate</td></tr>
+<tr><td>Per-attempt usage records</td><td>Correct billing when Pi retries</td><td>One durable write per model attempt</td><td>Pi retry path read</td><td>Adopt</td></tr>
+<tr><td>Separate spec repo, pair-tested</td><td>Agents can't edit their oracles; the suite leads the app</td><td>Every app PR runs two suite SHAs; adapter upkeep; pin bumps</td><td>Design</td><td>Adopt (user decision)</td></tr>
+<tr><td>Quint per PR, exhaustive and liveness nightly</td><td>Protocol bugs caught before code</td><td>~1 min per run on a laptop; nightly needs Java; spec upkeep</td><td>Measured (random runs)</td><td>Cap at laws 1 to 5; drop if upkeep tops a day a week</td></tr>
+<tr><td>Type-aware lint</td><td>Floating promises and unsafe <code>any</code> flows caught</td><td>CI time; both source repos switched it off</td><td>Unmeasured</td><td>Measure before committing</td></tr>
+<tr><td>ChatGPT through the device</td><td>Plan use without server-held tokens</td><td>Works only with the daemon online; an extra relay hop per delta</td><td>Design</td><td>Flag off until OpenAI approves</td></tr>
+<tr><td>Real daemon inside Harbor tasks</td><td>Evals grade the executor we ship</td><td>Sandbox minutes; says nothing about the macOS sandbox</td><td>Design</td><td>Run Astra's first check before scaling</td></tr>
+<tr><td>Heavy verification</td><td>Tan: ~0.5% reverts at 11,000 PRs/month</td><td>~70% of tokens on verification (as reported); CI under 10 min is the target</td><td>Talk summaries</td><td>Spend it; human review is the real ceiling</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+
+<hr class="rule">
+
+<section class="band" id="next">
+<div class="wrap">
+<div class="cols">
+<div>
+<h2>Decisions needed</h2>
+<ul>
+<li>Who owns each law, 1 to 9, in CODEOWNERS?</li>
+<li>Re-authorise Wrangler with Tunnel and Workers VPC permissions so the tunnel test can run?</li>
+<li>Install a Java runtime so the exhaustive check and law 5 liveness can run?</li>
+<li>Submit OpenAI's interest form, and get legal review of production neander_backend's ChatGPT sign-in?</li>
+<li>Quint or TLA+? pstack's <code>statechart</code> targets TLA+; Quint compatibility is unverified.</li>
+<li>Bump the suite pin per milestone or on every spec merge?</li>
+<li>Where the custom lint plugin lives (proposal: app repo, fixtures in the spec repo), and the <code>ui-runtime</code> API that replaces <code>useEffect</code>.</li>
+<li>Device execution on macOS only in v1? What is Bun for?</li>
+</ul>
+</div>
+<div>
+<h2>Experiments, in order</h2>
+<ul>
+<li><b>Find a call's whole process tree on macOS after a daemon crash.</b> The model's weakest assumption, and the sandbox depends on it.</li>
+<li><b>Next.js under the sandbox profile:</b> install, build and dev through the proxy, plus escape canaries and a crash after the effect.</li>
+<li><b>Hosted cloudflared run,</b> once Wrangler has the permissions.</li>
+<li><b>GitLab broker fixture:</b> device push, cloud fetch, cross-project denial, publish a pinned SHA.</li>
+<li><b>Harbor first check:</b> six matching grades, unreadable canary, one lost-receipt turn through the real daemon.</li>
+<li><b>ChatGPT offline drill</b> with a call-counting fake provider.</li>
+<li><b>Latency follow-ups:</b> OpenAI control, Western N. America hint, a real browser, longer streams, real-model tool calls.</li>
+<li><b>Type-aware lint cost</b> on CI time.</li>
+</ul>
+</div>
+</div>
+<p class="small muted" style="margin-top:20px">Sources: neander-v2/research (README; round2 synthesis, spec-repo, formal-verification, fable-round4, astra-round4, lint-rules, harbor, codex-oauth, practices/playbook; spikes/latency/RESULTS.md); <a href="https://ai.engineer/code/2026/talks/lauren-tan">Lauren Tan, “All Code Is Slop (Except Mine)”</a>; <a href="https://github.com/michael-denyer/pstack-claude">pstack-claude</a>; <a href="https://github.com/harbor-framework/harbor">Harbor</a>; <a href="https://openai.com/policies/sign-in-with-chatgpt-terms/">OpenAI Sign in with ChatGPT terms</a>.</p>
+</div>
+</section>
+
+<script>
+{
+const draw=(id,rows,max)=>{const el=document.getElementById(id);if(!el)return;el.innerHTML=rows.map(([l,v,h])=>`<div class="bar${h?' hot':''}"><span>${l}</span><span class="t"><s style="width:${(v/max*100).toFixed(1)}%"></s></span><span class="v">${v.toLocaleString('en-US')} ms</span></div>`).join('');};
+draw('bars1',[
+["Model alone (laptop → Anthropic)",1019,0],
+["Spare chat opened 5 s before",1158,0],
+["Spare chat idle ≥10 min",1262,0],
+["Brand-new chat",1460,1]
+],1460);
+draw('bars2',[
+["No hint (Milan / Paris)",180,0],
+["Western Europe",197,0],
+["Eastern N. America",326,1],
+["Asia-Pacific (Seoul / Singapore)",437,1]
+],437);
+}
+</script>
+</body>
+</html>

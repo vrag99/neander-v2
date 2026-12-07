@@ -1,0 +1,1332 @@
+{
+  "meta": {
+    "run": "2026-12-07T20-43-29-958Z",
+    "label": "hosted-realmodel",
+    "base": "https://neander-latency-bench.garv-codes.workers.dev",
+    "n": 30,
+    "longN": 30,
+    "longIdleMs": 600000,
+    "shortIdleMs": 5000,
+    "hints": [
+      "none",
+      "apac",
+      "weur",
+      "enam"
+    ],
+    "t3n": 10,
+    "prompt": "Reply with the single word: ok",
+    "node": "v26.8.1",
+    "os": "Darwin 27.0.0 arm64",
+    "host": "Garvs-MacBook-Pro.local",
+    "piDurable": "1.6.1",
+    "command": "/Users/garv/code/rewrite/neander-v2/spikes/latency/bench/realmodel-bench.mjs --url https://neander-latency-bench.garv-codes.workers.dev --key-stdin"
+  },
+  "traces": {
+    "client_start": {
+      "colo": "MRS",
+      "http": "http/1.1",
+      "loc": "IN",
+      "tls": "TLSv1.3"
+    },
+    "provider_from_laptop": {
+      "colo": "BLR",
+      "loc": "IN"
+    }
+  },
+  "summary": {
+    "laptop_direct": {
+      "ttft": {
+        "n": 58,
+        "p50": 1019.1,
+        "p95": 1832.1,
+        "min": 818.1,
+        "max": 2130.3,
+        "mean": 1114.2
+      },
+      "headers": {
+        "n": 58,
+        "p50": 1018.9,
+        "p95": 1831.9,
+        "min": 818,
+        "max": 2130,
+        "mean": 1114
+      },
+      "newConn": 0
+    },
+    "do_direct": {
+      "none": {
+        "ttft": {
+          "n": 29,
+          "p50": 896,
+          "p95": 1730,
+          "min": 740,
+          "max": 1949,
+          "mean": 954.3
+        },
+        "headers": {
+          "n": 29,
+          "p50": 896,
+          "p95": 1730,
+          "min": 740,
+          "max": 1949,
+          "mean": 954.3
+        }
+      },
+      "apac": {
+        "ttft": {
+          "n": 29,
+          "p50": 906,
+          "p95": 1597,
+          "min": 673,
+          "max": 1602,
+          "mean": 1002.2
+        },
+        "headers": {
+          "n": 29,
+          "p50": 906,
+          "p95": 1597,
+          "min": 673,
+          "max": 1602,
+          "mean": 1002.2
+        }
+      },
+      "weur": {
+        "ttft": {
+          "n": 29,
+          "p50": 891,
+          "p95": 1466,
+          "min": 761,
+          "max": 1688,
+          "mean": 993.3
+        },
+        "headers": {
+          "n": 29,
+          "p50": 891,
+          "p95": 1466,
+          "min": 761,
+          "max": 1688,
+          "mean": 993.3
+        }
+      },
+      "enam": {
+        "ttft": {
+          "n": 29,
+          "p50": 786,
+          "p95": 1390,
+          "min": 675,
+          "max": 1455,
+          "mean": 862.4
+        },
+        "headers": {
+          "n": 29,
+          "p50": 786,
+          "p95": 1390,
+          "min": 675,
+          "max": 1455,
+          "mean": 862.4
+        }
+      }
+    },
+    "arms": {
+      "A_cold.none": {
+        "n": 29,
+        "failed": 0,
+        "receipt": {
+          "n": 29,
+          "p50": 465.4,
+          "p95": 626.8,
+          "min": 369.2,
+          "max": 674.5,
+          "mean": 477.2
+        },
+        "first_text": {
+          "n": 29,
+          "p50": 1460.1,
+          "p95": 1919.5,
+          "min": 1257.8,
+          "max": 1970.3,
+          "mean": 1519.8
+        },
+        "settled": {
+          "n": 29,
+          "p50": 1460.1,
+          "p95": 1919.5,
+          "min": 1257.8,
+          "max": 1970.3,
+          "mean": 1519.9
+        },
+        "overhead_vs_laptop": {
+          "p50": 441,
+          "p95": 87.4
+        },
+        "do_submitted": {
+          "n": 29,
+          "p50": 0,
+          "p95": 0,
+          "min": 0,
+          "max": 0,
+          "mean": 0
+        },
+        "do_dispatch": {
+          "n": 29,
+          "p50": 0,
+          "p95": 0,
+          "min": 0,
+          "max": 0,
+          "mean": 0
+        },
+        "do_provider_ttft": {
+          "n": 29,
+          "p50": 1031,
+          "p95": 1476,
+          "min": 798,
+          "max": 1513,
+          "mean": 1072.4
+        },
+        "do_token_to_text_event": {
+          "n": 29,
+          "p50": 6,
+          "p95": 9,
+          "min": 0,
+          "max": 9,
+          "mean": 5.9
+        },
+        "client_minus_do_text": {
+          "n": 29,
+          "p50": 425.2,
+          "p95": 548.9,
+          "min": 334.1,
+          "max": 566.3,
+          "mean": 441.5
+        },
+        "text_via": {
+          "partial": 0,
+          "entry": 29
+        },
+        "new_conn": 0,
+        "overhead_vs_do_direct": {
+          "p50": 564.1,
+          "p95": 189.5
+        }
+      },
+      "B_short.none": {
+        "n": 29,
+        "failed": 0,
+        "receipt": {
+          "n": 29,
+          "p50": 244.4,
+          "p95": 277.8,
+          "min": 207.8,
+          "max": 298.1,
+          "mean": 248.6
+        },
+        "first_text": {
+          "n": 29,
+          "p50": 1158.2,
+          "p95": 1814.1,
+          "min": 1015.8,
+          "max": 4624.8,
+          "mean": 1351.3
+        },
+        "settled": {
+          "n": 29,
+          "p50": 1158.2,
+          "p95": 1814.1,
+          "min": 1015.8,
+          "max": 4624.8,
+          "mean": 1351.6
+        },
+        "idle": {
+          "n": 29,
+          "p50": 5001,
+          "p95": 5001,
+          "min": 5000,
+          "max": 5001,
+          "mean": 5000.6
+        },
+        "overhead_vs_laptop": {
+          "p50": 139.1,
+          "p95": -18
+        },
+        "do_submitted": {
+          "n": 29,
+          "p50": 0,
+          "p95": 0,
+          "min": 0,
+          "max": 0,
+          "mean": 0
+        },
+        "do_dispatch": {
+          "n": 29,
+          "p50": 0,
+          "p95": 0,
+          "min": 0,
+          "max": 0,
+          "mean": 0
+        },
+        "do_provider_ttft": {
+          "n": 29,
+          "p50": 968,
+          "p95": 1622,
+          "min": 819,
+          "max": 4448,
+          "mean": 1161.6
+        },
+        "do_token_to_text_event": {
+          "n": 29,
+          "p50": 6,
+          "p95": 10,
+          "min": 0,
+          "max": 13,
+          "mean": 6.4
+        },
+        "client_minus_do_text": {
+          "n": 29,
+          "p50": 182.6,
+          "p95": 205.4,
+          "min": 151.8,
+          "max": 222.3,
+          "mean": 183.4
+        },
+        "text_via": {
+          "partial": 0,
+          "entry": 29
+        },
+        "new_conn": 0,
+        "overhead_vs_do_direct": {
+          "p50": 262.2,
+          "p95": 84.1
+        }
+      },
+      "B_long.none": {
+        "n": 27,
+        "failed": 0,
+        "receipt": {
+          "n": 27,
+          "p50": 329.3,
+          "p95": 414.5,
+          "min": 234.8,
+          "max": 438.7,
+          "mean": 323.9
+        },
+        "first_text": {
+          "n": 27,
+          "p50": 1261.6,
+          "p95": 1489.8,
+          "min": 1090.4,
+          "max": 1849.9,
+          "mean": 1287
+        },
+        "settled": {
+          "n": 27,
+          "p50": 1261.6,
+          "p95": 1489.8,
+          "min": 1090.4,
+          "max": 1849.9,
+          "mean": 1287
+        },
+        "idle": {
+          "n": 27,
+          "p50": 826737,
+          "p95": 1061697,
+          "min": 626441,
+          "max": 1063740,
+          "mean": 834525.1
+        },
+        "overhead_vs_laptop": {
+          "p50": 242.5,
+          "p95": -342.3
+        },
+        "do_submitted": {
+          "n": 27,
+          "p50": 0,
+          "p95": 0,
+          "min": 0,
+          "max": 0,
+          "mean": 0
+        },
+        "do_dispatch": {
+          "n": 27,
+          "p50": 0,
+          "p95": 0,
+          "min": 0,
+          "max": 0,
+          "mean": 0
+        },
+        "do_provider_ttft": {
+          "n": 27,
+          "p50": 977,
+          "p95": 1206,
+          "min": 766,
+          "max": 1545,
+          "mean": 990.1
+        },
+        "do_token_to_text_event": {
+          "n": 27,
+          "p50": 6,
+          "p95": 10,
+          "min": 3,
+          "max": 22,
+          "mean": 7
+        },
+        "client_minus_do_text": {
+          "n": 27,
+          "p50": 298.5,
+          "p95": 360.1,
+          "min": 203.6,
+          "max": 385.9,
+          "mean": 289.9
+        },
+        "text_via": {
+          "partial": 0,
+          "entry": 27
+        },
+        "new_conn": 0,
+        "overhead_vs_do_direct": {
+          "p50": 365.6,
+          "p95": -240.2
+        }
+      },
+      "A_cold.apac": {
+        "n": 29,
+        "failed": 0,
+        "receipt": {
+          "n": 29,
+          "p50": 780.7,
+          "p95": 950.8,
+          "min": 624,
+          "max": 1054.1,
+          "mean": 772
+        },
+        "first_text": {
+          "n": 29,
+          "p50": 1821.9,
+          "p95": 2503.6,
+          "min": 1551.2,
+          "max": 2506.7,
+          "mean": 1905.4
+        },
+        "settled": {
+          "n": 29,
+          "p50": 1821.9,
+          "p95": 2504.2,
+          "min": 1551.2,
+          "max": 2506.7,
+          "mean": 1905.6
+        },
+        "overhead_vs_laptop": {
+          "p50": 802.8,
+          "p95": 671.5
+        },
+        "do_submitted": {
+          "n": 29,
+          "p50": 0,
+          "p95": 0,
+          "min": 0,
+          "max": 0,
+          "mean": 0
+        },
+        "do_dispatch": {
+          "n": 29,
+          "p50": 0,
+          "p95": 0,
+          "min": 0,
+          "max": 0,
+          "mean": 0
+        },
+        "do_provider_ttft": {
+          "n": 29,
+          "p50": 1057,
+          "p95": 1685,
+          "min": 856,
+          "max": 1803,
+          "mean": 1155.6
+        },
+        "do_token_to_text_event": {
+          "n": 29,
+          "p50": 7,
+          "p95": 9,
+          "min": 3,
+          "max": 10,
+          "mean": 6.5
+        },
+        "client_minus_do_text": {
+          "n": 29,
+          "p50": 757.1,
+          "p95": 923.4,
+          "min": 599.2,
+          "max": 976.6,
+          "mean": 743.3
+        },
+        "text_via": {
+          "partial": 0,
+          "entry": 29
+        },
+        "new_conn": 0,
+        "overhead_vs_do_direct": {
+          "p50": 915.9,
+          "p95": 906.6
+        }
+      },
+      "B_short.apac": {
+        "n": 29,
+        "failed": 0,
+        "receipt": {
+          "n": 29,
+          "p50": 423,
+          "p95": 523.6,
+          "min": 300.8,
+          "max": 579.9,
+          "mean": 415
+        },
+        "first_text": {
+          "n": 29,
+          "p50": 1357.7,
+          "p95": 1774.8,
+          "min": 1190.9,
+          "max": 1927.5,
+          "mean": 1398.5
+        },
+        "settled": {
+          "n": 29,
+          "p50": 1357.7,
+          "p95": 1774.8,
+          "min": 1190.9,
+          "max": 1927.5,
+          "mean": 1398.6
+        },
+        "idle": {
+          "n": 29,
+          "p50": 5000,
+          "p95": 5001,
+          "min": 4999,
+          "max": 5003,
+          "mean": 5000.4
+        },
+        "overhead_vs_laptop": {
+          "p50": 338.6,
+          "p95": -57.3
+        },
+        "do_submitted": {
+          "n": 29,
+          "p50": 0,
+          "p95": 0,
+          "min": 0,
+          "max": 0,
+          "mean": 0
+        },
+        "do_dispatch": {
+          "n": 29,
+          "p50": 0,
+          "p95": 0,
+          "min": 0,
+          "max": 0,
+          "mean": 0
+        },
+        "do_provider_ttft": {
+          "n": 29,
+          "p50": 972,
+          "p95": 1469,
+          "min": 846,
+          "max": 1594,
+          "mean": 1025.1
+        },
+        "do_token_to_text_event": {
+          "n": 29,
+          "p50": 7,
+          "p95": 9,
+          "min": 2,
+          "max": 10,
+          "mean": 6.6
+        },
+        "client_minus_do_text": {
+          "n": 29,
+          "p50": 366.7,
+          "p95": 461.6,
+          "min": 291.7,
+          "max": 501.9,
+          "mean": 366.8
+        },
+        "text_via": {
+          "partial": 0,
+          "entry": 29
+        },
+        "new_conn": 0,
+        "overhead_vs_do_direct": {
+          "p50": 451.7,
+          "p95": 177.8
+        }
+      },
+      "B_long.apac": {
+        "n": 28,
+        "failed": 0,
+        "receipt": {
+          "n": 28,
+          "p50": 451,
+          "p95": 548.6,
+          "min": 372.2,
+          "max": 549.8,
+          "mean": 460
+        },
+        "first_text": {
+          "n": 28,
+          "p50": 1442.1,
+          "p95": 1855.8,
+          "min": 1287.7,
+          "max": 1926.7,
+          "mean": 1473.9
+        },
+        "settled": {
+          "n": 28,
+          "p50": 1442.1,
+          "p95": 1855.8,
+          "min": 1287.7,
+          "max": 1926.7,
+          "mean": 1473.9
+        },
+        "idle": {
+          "n": 28,
+          "p50": 829535,
+          "p95": 1064365,
+          "min": 626812,
+          "max": 1068819,
+          "mean": 844231
+        },
+        "overhead_vs_laptop": {
+          "p50": 423,
+          "p95": 23.7
+        },
+        "do_submitted": {
+          "n": 28,
+          "p50": 0,
+          "p95": 0,
+          "min": 0,
+          "max": 0,
+          "mean": 0
+        },
+        "do_dispatch": {
+          "n": 28,
+          "p50": 0,
+          "p95": 0,
+          "min": 0,
+          "max": 0,
+          "mean": 0
+        },
+        "do_provider_ttft": {
+          "n": 28,
+          "p50": 1012,
+          "p95": 1459,
+          "min": 858,
+          "max": 1567,
+          "mean": 1041.2
+        },
+        "do_token_to_text_event": {
+          "n": 28,
+          "p50": 7,
+          "p95": 12,
+          "min": 3,
+          "max": 13,
+          "mean": 7
+        },
+        "client_minus_do_text": {
+          "n": 28,
+          "p50": 428.9,
+          "p95": 501.5,
+          "min": 346.7,
+          "max": 511.8,
+          "mean": 425.7
+        },
+        "text_via": {
+          "partial": 0,
+          "entry": 28
+        },
+        "new_conn": 0,
+        "overhead_vs_do_direct": {
+          "p50": 536.1,
+          "p95": 258.8
+        }
+      },
+      "A_cold.weur": {
+        "n": 29,
+        "failed": 0,
+        "receipt": {
+          "n": 29,
+          "p50": 527.9,
+          "p95": 756.1,
+          "min": 369.3,
+          "max": 779.6,
+          "mean": 531.6
+        },
+        "first_text": {
+          "n": 29,
+          "p50": 1493.4,
+          "p95": 2445.2,
+          "min": 1230.2,
+          "max": 2478.8,
+          "mean": 1597.7
+        },
+        "settled": {
+          "n": 29,
+          "p50": 1493.4,
+          "p95": 2445.2,
+          "min": 1230.2,
+          "max": 2480.4,
+          "mean": 1597.8
+        },
+        "overhead_vs_laptop": {
+          "p50": 474.3,
+          "p95": 613.1
+        },
+        "do_submitted": {
+          "n": 29,
+          "p50": 0,
+          "p95": 0,
+          "min": 0,
+          "max": 0,
+          "mean": 0
+        },
+        "do_dispatch": {
+          "n": 29,
+          "p50": 0,
+          "p95": 0,
+          "min": 0,
+          "max": 0,
+          "mean": 0
+        },
+        "do_provider_ttft": {
+          "n": 29,
+          "p50": 970,
+          "p95": 1936,
+          "min": 805,
+          "max": 1955,
+          "mean": 1112
+        },
+        "do_token_to_text_event": {
+          "n": 29,
+          "p50": 6,
+          "p95": 8,
+          "min": 0,
+          "max": 12,
+          "mean": 5.2
+        },
+        "client_minus_do_text": {
+          "n": 29,
+          "p50": 495.2,
+          "p95": 587.8,
+          "min": 330.7,
+          "max": 597.3,
+          "mean": 480.5
+        },
+        "text_via": {
+          "partial": 0,
+          "entry": 29
+        },
+        "new_conn": 0,
+        "overhead_vs_do_direct": {
+          "p50": 602.4,
+          "p95": 979.2
+        }
+      },
+      "B_short.weur": {
+        "n": 29,
+        "failed": 0,
+        "receipt": {
+          "n": 29,
+          "p50": 259.1,
+          "p95": 314.7,
+          "min": 203.7,
+          "max": 317.2,
+          "mean": 257.3
+        },
+        "first_text": {
+          "n": 29,
+          "p50": 1159.4,
+          "p95": 1500.6,
+          "min": 947,
+          "max": 1649.8,
+          "mean": 1191.2
+        },
+        "settled": {
+          "n": 29,
+          "p50": 1159.4,
+          "p95": 1500.6,
+          "min": 947,
+          "max": 1649.8,
+          "mean": 1191.3
+        },
+        "idle": {
+          "n": 29,
+          "p50": 5000,
+          "p95": 5001,
+          "min": 4999,
+          "max": 5001,
+          "mean": 5000.3
+        },
+        "overhead_vs_laptop": {
+          "p50": 140.3,
+          "p95": -331.5
+        },
+        "do_submitted": {
+          "n": 29,
+          "p50": 0,
+          "p95": 0,
+          "min": 0,
+          "max": 0,
+          "mean": 0
+        },
+        "do_dispatch": {
+          "n": 29,
+          "p50": 0,
+          "p95": 0,
+          "min": 0,
+          "max": 0,
+          "mean": 0
+        },
+        "do_provider_ttft": {
+          "n": 29,
+          "p50": 948,
+          "p95": 1304,
+          "min": 770,
+          "max": 1470,
+          "mean": 984.5
+        },
+        "do_token_to_text_event": {
+          "n": 29,
+          "p50": 5,
+          "p95": 7,
+          "min": 2,
+          "max": 96,
+          "mean": 8.4
+        },
+        "client_minus_do_text": {
+          "n": 29,
+          "p50": 193.1,
+          "p95": 255.9,
+          "min": 165.4,
+          "max": 264.5,
+          "mean": 198.3
+        },
+        "text_via": {
+          "partial": 0,
+          "entry": 29
+        },
+        "new_conn": 0,
+        "overhead_vs_do_direct": {
+          "p50": 268.4,
+          "p95": 34.6
+        }
+      },
+      "B_long.weur": {
+        "n": 28,
+        "failed": 0,
+        "receipt": {
+          "n": 28,
+          "p50": 330.9,
+          "p95": 673,
+          "min": 238.9,
+          "max": 700.6,
+          "mean": 379.5
+        },
+        "first_text": {
+          "n": 28,
+          "p50": 1258.6,
+          "p95": 1714.8,
+          "min": 1065.4,
+          "max": 1757.9,
+          "mean": 1337.8
+        },
+        "settled": {
+          "n": 28,
+          "p50": 1258.6,
+          "p95": 1714.8,
+          "min": 1065.4,
+          "max": 1757.9,
+          "mean": 1337.8
+        },
+        "idle": {
+          "n": 28,
+          "p50": 828421,
+          "p95": 1066661,
+          "min": 625463,
+          "max": 1068059,
+          "mean": 845572.3
+        },
+        "overhead_vs_laptop": {
+          "p50": 239.5,
+          "p95": -117.3
+        },
+        "do_submitted": {
+          "n": 28,
+          "p50": 0,
+          "p95": 0,
+          "min": 0,
+          "max": 0,
+          "mean": 0
+        },
+        "do_dispatch": {
+          "n": 28,
+          "p50": 0,
+          "p95": 0,
+          "min": 0,
+          "max": 0,
+          "mean": 0
+        },
+        "do_provider_ttft": {
+          "n": 28,
+          "p50": 951,
+          "p95": 1462,
+          "min": 703,
+          "max": 1560,
+          "mean": 1016.6
+        },
+        "do_token_to_text_event": {
+          "n": 28,
+          "p50": 6,
+          "p95": 9,
+          "min": 2,
+          "max": 13,
+          "mean": 6
+        },
+        "client_minus_do_text": {
+          "n": 28,
+          "p50": 283.9,
+          "p95": 501.4,
+          "min": 189.9,
+          "max": 633.3,
+          "mean": 315.2
+        },
+        "text_via": {
+          "partial": 0,
+          "entry": 28
+        },
+        "new_conn": 0,
+        "overhead_vs_do_direct": {
+          "p50": 367.6,
+          "p95": 248.8
+        }
+      },
+      "A_cold.enam": {
+        "n": 29,
+        "failed": 0,
+        "receipt": {
+          "n": 29,
+          "p50": 506.3,
+          "p95": 780.9,
+          "min": 367.9,
+          "max": 898.6,
+          "mean": 540.3
+        },
+        "first_text": {
+          "n": 29,
+          "p50": 1409,
+          "p95": 1872.9,
+          "min": 1147.3,
+          "max": 1983.5,
+          "mean": 1422.9
+        },
+        "settled": {
+          "n": 29,
+          "p50": 1409,
+          "p95": 1873.4,
+          "min": 1147.3,
+          "max": 1983.5,
+          "mean": 1423
+        },
+        "overhead_vs_laptop": {
+          "p50": 389.9,
+          "p95": 40.8
+        },
+        "do_submitted": {
+          "n": 29,
+          "p50": 0,
+          "p95": 0,
+          "min": 0,
+          "max": 0,
+          "mean": 0
+        },
+        "do_dispatch": {
+          "n": 29,
+          "p50": 0,
+          "p95": 0,
+          "min": 0,
+          "max": 0,
+          "mean": 0
+        },
+        "do_provider_ttft": {
+          "n": 29,
+          "p50": 860,
+          "p95": 1334,
+          "min": 606,
+          "max": 1500,
+          "mean": 923.2
+        },
+        "do_token_to_text_event": {
+          "n": 29,
+          "p50": 6,
+          "p95": 9,
+          "min": 0,
+          "max": 10,
+          "mean": 5.8
+        },
+        "client_minus_do_text": {
+          "n": 29,
+          "p50": 448.2,
+          "p95": 706.3,
+          "min": 329,
+          "max": 731.9,
+          "mean": 493.8
+        },
+        "text_via": {
+          "partial": 0,
+          "entry": 29
+        },
+        "new_conn": 0,
+        "overhead_vs_do_direct": {
+          "p50": 623,
+          "p95": 482.9
+        }
+      },
+      "B_short.enam": {
+        "n": 29,
+        "failed": 0,
+        "receipt": {
+          "n": 29,
+          "p50": 335.6,
+          "p95": 411,
+          "min": 303.9,
+          "max": 448.1,
+          "mean": 345.8
+        },
+        "first_text": {
+          "n": 29,
+          "p50": 1174.9,
+          "p95": 1734.5,
+          "min": 863.3,
+          "max": 1818.2,
+          "mean": 1221.2
+        },
+        "settled": {
+          "n": 29,
+          "p50": 1175.6,
+          "p95": 1734.5,
+          "min": 863.3,
+          "max": 1818.9,
+          "mean": 1221.3
+        },
+        "idle": {
+          "n": 29,
+          "p50": 5001,
+          "p95": 5001,
+          "min": 4999,
+          "max": 5002,
+          "mean": 5000.6
+        },
+        "overhead_vs_laptop": {
+          "p50": 155.8,
+          "p95": -97.6
+        },
+        "do_submitted": {
+          "n": 29,
+          "p50": 0,
+          "p95": 0,
+          "min": 0,
+          "max": 0,
+          "mean": 0
+        },
+        "do_dispatch": {
+          "n": 29,
+          "p50": 0,
+          "p95": 0,
+          "min": 0,
+          "max": 0,
+          "mean": 0
+        },
+        "do_provider_ttft": {
+          "n": 29,
+          "p50": 891,
+          "p95": 1429,
+          "min": 595,
+          "max": 1569,
+          "mean": 935.9
+        },
+        "do_token_to_text_event": {
+          "n": 29,
+          "p50": 6,
+          "p95": 10,
+          "min": 0,
+          "max": 11,
+          "mean": 6
+        },
+        "client_minus_do_text": {
+          "n": 29,
+          "p50": 275.6,
+          "p95": 311.7,
+          "min": 244.2,
+          "max": 389.7,
+          "mean": 279.3
+        },
+        "text_via": {
+          "partial": 0,
+          "entry": 29
+        },
+        "new_conn": 0,
+        "overhead_vs_do_direct": {
+          "p50": 388.9,
+          "p95": 344.5
+        }
+      },
+      "B_long.enam": {
+        "n": 28,
+        "failed": 0,
+        "receipt": {
+          "n": 28,
+          "p50": 424.5,
+          "p95": 601.5,
+          "min": 336.3,
+          "max": 728.8,
+          "mean": 435.2
+        },
+        "first_text": {
+          "n": 28,
+          "p50": 1277.2,
+          "p95": 1464.2,
+          "min": 1097.2,
+          "max": 1591.6,
+          "mean": 1291.1
+        },
+        "settled": {
+          "n": 28,
+          "p50": 1277.2,
+          "p95": 1464.2,
+          "min": 1097.2,
+          "max": 1591.6,
+          "mean": 1291.1
+        },
+        "idle": {
+          "n": 28,
+          "p50": 827834,
+          "p95": 1065573,
+          "min": 628157,
+          "max": 1069976,
+          "mean": 844492.8
+        },
+        "overhead_vs_laptop": {
+          "p50": 258.1,
+          "p95": -367.9
+        },
+        "do_submitted": {
+          "n": 28,
+          "p50": 0,
+          "p95": 0,
+          "min": 0,
+          "max": 0,
+          "mean": 0
+        },
+        "do_dispatch": {
+          "n": 28,
+          "p50": 0,
+          "p95": 0,
+          "min": 0,
+          "max": 0,
+          "mean": 0
+        },
+        "do_provider_ttft": {
+          "n": 28,
+          "p50": 861,
+          "p95": 1039,
+          "min": 748,
+          "max": 1109,
+          "mean": 887.1
+        },
+        "do_token_to_text_event": {
+          "n": 28,
+          "p50": 6,
+          "p95": 11,
+          "min": 0,
+          "max": 12,
+          "mean": 6
+        },
+        "client_minus_do_text": {
+          "n": 28,
+          "p50": 384.6,
+          "p95": 533.5,
+          "min": 309.2,
+          "max": 696.6,
+          "mean": 397.9
+        },
+        "text_via": {
+          "partial": 0,
+          "entry": 28
+        },
+        "new_conn": 0,
+        "overhead_vs_do_direct": {
+          "p50": 491.2,
+          "p95": 74.2
+        }
+      }
+    },
+    "colos": {
+      "none": {
+        "CDG": 35,
+        "MXP": 33,
+        "MRS": 17
+      },
+      "apac": {
+        "NRT": 22,
+        "ICN": 7,
+        "SIN": 21,
+        "KIX": 12,
+        "HKG": 24
+      },
+      "weur": {
+        "LIS": 9,
+        "CDG": 31,
+        "AMS": 9,
+        "MRS": 22,
+        "MAD": 8,
+        "LHR": 7
+      },
+      "enam": {
+        "ATL": 19,
+        "IAD": 22,
+        "ORD": 14,
+        "EWR": 19,
+        "MIA": 12
+      }
+    },
+    "spare_gain": {
+      "none": {
+        "short": {
+          "p50": 301.9,
+          "p95": 105.4
+        },
+        "long": {
+          "p50": 198.5,
+          "p95": 429.7
+        }
+      },
+      "apac": {
+        "short": {
+          "p50": 464.2,
+          "p95": 728.8
+        },
+        "long": {
+          "p50": 379.8,
+          "p95": 647.8
+        }
+      },
+      "weur": {
+        "short": {
+          "p50": 334,
+          "p95": 944.6
+        },
+        "long": {
+          "p50": 234.8,
+          "p95": 730.4
+        }
+      },
+      "enam": {
+        "short": {
+          "p50": 234.1,
+          "p95": 138.4
+        },
+        "long": {
+          "p50": 131.8,
+          "p95": 408.7
+        }
+      }
+    }
+  },
+  "t3": {},
+  "payload": {
+    "model": "claude-haiku-5-5",
+    "messages": [
+      {
+        "role": "user",
+        "content": [
+          {
+            "type": "text",
+            "text": "Reply with the single word: ok",
+            "cache_control": {
+              "type": "ephemeral"
+            }
+          }
+        ]
+      }
+    ],
+    "max_tokens": 16,
+    "stream": true,
+    "betas": [
+      "mid-conversation-output-config-2026-07-01",
+      "thinking-binding-controls-2026-08-01",
+      "inline-tools-2026-09-15",
+      "message-threads-2026-08-12"
+    ],
+    "tools": [
+      {
+        "name": "read_file",
+        "description": "Read a small UTF-8 file from the executor's workspace.",
+        "eager_input_streaming": true,
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "path"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "slow_append",
+        "description": "Append a line to a workspace file after a delay (test tool).",
+        "eager_input_streaming": true,
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string"
+            },
+            "line": {
+              "type": "string"
+            },
+            "delayMs": {
+              "type": "number"
+            },
+            "crashAfterEffect": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "path",
+            "line",
+            "delayMs",
+            "crashAfterEffect"
+          ],
+          "additionalProperties": false
+        },
+        "cache_control": {
+          "type": "ephemeral"
+        }
+      },
+      {
+        "name": "__pi_deferred_placeholder__",
+        "description": "Reserved placeholder. Never available. Never call this.",
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "required": []
+        },
+        "defer_loading": true
+      }
+    ],
+    "thinking": {
+      "type": "disabled"
+    }
+  },
+  "error": "TypeError: fetch failed\n    at Object.processResponse (/Users/garv/code/rewrite/neander-v2/spikes/latency/node_modules/.pnpm/undici@7.30.2/node_modules/undici/lib/web/fetch/index.js:237:16)\n    at /Users/garv/code/rewrite/neander-v2/spikes/latency/node_modules/.pnpm/undici@7.30.2/node_modules/undici/lib/web/fetch/index.js:1081:19\n    at /Users/garv/code/rewrite/neander-v2/spikes/latency/node_modules/.pnpm/undici@7.30.2/node_modules/undici/index.js:157:7\n    at async laptopDirect (file:///Users/garv/code/rewrite/neander-v2/spikes/latency/bench/realmodel-bench.mjs:153:15)\n    at async doLaptop (file:///Users/garv/code/rewrite/neander-v2/spikes/latency/bench/realmodel-bench.mjs:248:13)\n    at async file:///Users/garv/code/rewrite/neander-v2/spikes/latency/bench/realmodel-bench.mjs:316:5",
+  "llm_requests": 517
+}

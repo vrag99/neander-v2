@@ -1,0 +1,49 @@
+# Draft (v2). Message names are placeholders until `contracts` exists.
+# Every spec action is either an INPUT the suite feeds in, or an OUTPUT the app must emit by itself.
+# The suite never supplies an output on the app's behalf.
+# CI fails if: a spec action is missing here; a message in contracts' WorkspaceProtocol union is neither
+# mapped nor listed under `unmodelled` with a reason; or a rig below sees a divergence.
+check: workspace-protocol
+spec: workspace.qnt
+
+inputs:        # fed by the trace driver: requests, faults, the world, the user
+  Propose:       { message: session.MutationProposed }
+  ResendChanged: { message: session.MutationProposed, note: "same ID, different argument digest" }
+  Crash:         { fault: runner.kill }
+  Hello:         { fault: runner.reconnect }
+  Drop:          { fault: net.drop_result }
+  Deliver:       { fault: net.deliver_result, note: "order chosen by the trace" }
+  ParentExit:    { world: fixture command proceeds and exits, with or without a detached child }
+  ChildExit:     { world: detached child exits }
+  UserDecides:   { message: user.UnknownResolved }
+
+outputs:       # the app must produce these; the suite compares them with the trace's next system steps
+  Admit:         { emits: dispatcher.MutationAdmitted | dispatcher.MutationRefused }
+  Claim:         { emits: runner.ClaimJournaled }
+  Spawn:         { emits: runner.CommandSpawned }
+  Register:      { emits: runner.ChildRegistered }
+  KillTree:      { emits: runner.TreeKilled }
+  Receipt:       { emits: runner.ReceiptJournaled }
+  Report:        { emits: runner.ResultSent }
+  Reconcile:     { emits: runner.UnknownSettled }
+  LearnDecision: { emits: runner.DecisionApplied }
+  Deliver:       { emits: dispatcher.ResultAccepted | dispatcher.ResultRejected }
+
+rigs:
+  decider-conformance:      # adapter.protocol.workspace.{init, apply(input) -> emitted[], observe}
+    feeds: inputs
+    compares: [emitted messages incl. refusals and rejections, cloud.status, cloud receipt payload, cloudEpoch, journal.state, journal.epoch, journal.digest]
+  runner-fixture:           # adapter.device + adapter.faults; the real daemon and real processes
+    feeds: [Propose, ResendChanged, Crash, Hello, ParentExit, ChildExit]
+    observes_independently:  # never from the app's own reports
+      launches: "lines the fixture command appends to a log outside the checkout (pid, call ID, argument digest)"
+      journal: "the journal file, reopened by the suite after each kill"
+      files: "checkout contents compared with the expected postimage"
+      processes: "OS process table for the fixture command and its detached child"
+    kill_points: [after claim, after OS spawn before child registration, after append before receipt]
+
+corpus_must_reach: [unknown, reconciledNotRun, reconciledRan, userDecided, childOutlivesRunner, secondCrash, changedResendRefused, admissionRefused]
+
+unmodelled:
+  - { message: dispatcher.MutationCancelled, reason: "cancellation not in the model yet" }
+  - { message: dispatcher.DeviceRevoked,     reason: "law 9, covered by a conformance test" }

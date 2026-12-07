@@ -1,7 +1,9 @@
 # Latency spike: Pi in a Durable Object, executor over a hibernatable WebSocket
 
 **The main tables are local `wrangler dev` (workerd on one laptop) numbers, not production numbers.** Hosted numbers
-(India → Cloudflare MRS) are in [Hosted results](#hosted-results-outbound-websocket). The local runs used
+(India → Cloudflare MRS) are in [Hosted results](#hosted-results-outbound-websocket). Real-model (Claude Haiku 5.5)
+new-chat latency, spare vs cold, per-placement tool RTT and colos are in
+[Hosted real-model run (2026-12-08)](#hosted-real-model-run-2026-12-08). The local runs used
 loopback only. There was no TLS, no internet RTT, and no real edge placement. Durable Object storage was a local SQLite file
 with no replication. Use them for relative costs ("what does pi-durable add per tool call", "what does a reconnect
 cost beyond policy") and for failure *behavior*. Do not read them as user-visible latency. The section
@@ -271,6 +273,214 @@ measurement:
    separately. Compare per-step totals for a typical 10-tool turn. Expect `apac` to cut most of the ~140 ms per tool
    call and add roughly 150 to 250 ms per model request to US-hosted APIs. Which wins depends on the ratio of tool
    calls to model requests.
+
+## Hosted real-model run (2026-12-08)
+
+Run on 2026-12-08 (client clock; 2026-12-07 ~20:43–21:07 UTC) with the user's approval. The model was
+**`claude-haiku-5-5` via Anthropic**. A first harness request verified the ID (HTTP 200, answer `ok`). OpenAI was not used.
+
+- **Files.** Main run: `results/hosted-realmodel-2026-12-07T20-43-29-958Z.json` (summary, captured payload),
+  `.raw.json` (every sample) and `.log`. Tool RTT: `results/hosted-realmodel-t3-2026-12-07T21-03-49-782Z.json`. Deploy
+  and teardown output: `results/hosted-realmodel-ops-*.log`.
+- **Code.**
+  - `scripts/bench-realmodel-hosted.sh` deploys, sets the secrets and runs the bench. It always tears down from an
+    EXIT trap.
+  - `bench/realmodel-bench.mjs` is the bench. `src/model.ts` gained `realModel()`, and `src/chat.ts` gained per-chat
+    model choice plus the `/payload`, `/direct` and `/where` routes. `src/trace.ts` is new.
+  - `?hint=` on every route passes `locationHint`.
+  - The scripted model is still the default: `bench/bench.mjs` was re-run locally after the change and works.
+- **Teardown.** The Worker was deleted after each of the two deployments (below). `wrangler deployments list --name
+  neander-latency-bench` returns `This Worker does not exist on your account. [code: 10007]`. As in the first hosted
+  run, `wrangler delete` printed token-scope noise, so the list check is the proof.
+- **Secrets.** `ANTHROPIC_API_KEY` was extracted from the env file in a shell pipeline and piped to `wrangler secret
+  put`. It was also piped into the bench's stdin for the laptop control. It never appeared in an argument, a file or a
+  log. Results and logs are scrubbed of the key and `BENCH_TOKEN`, and a scan found neither. The wrangler account email
+  was redacted from the ops logs.
+- **Cost.** About 520 model requests: 343 harness prompts, 116 DO-direct, 58 laptop-direct, plus 5 for verification and
+  warm-up. Each was a ~1-message prompt with 3 tiny tool definitions, max_tokens 16 and thinking disabled. Estimated
+  well under $0.10.
+
+### Method
+
+- **Client.** This laptop, running Node with undici. Keep-alive was long, so every measured request reused a warm
+  connection (0 new connections across all samples), like a browser holding its edge connection. The connection used
+  HTTP/1.1.
+- **Ingress colo.** `/cdn-cgi/trace` from the client said `loc=IN`, `colo=MRS` (Marseille) at the start, middle and end
+  of the run, as in the first hosted run. The laptop's direct path to `api.anthropic.com` entered Cloudflare at BLR (main
+  run) and MAA (T3 run).
+- **Prompt.** `Reply with the single word: ok`, every reply was `ok`. pi-ai's request was captured in the DO
+  (`onPayload`), with `max_tokens` forced to 16. pi-durable's default `thinkingLevel: "off"` gave
+  `thinking: {type: "disabled"}`. The body also carried the three bench tools and pi-ai's betas. Both direct-call
+  controls replay **that exact captured body** with a raw streaming `fetch`. One difference: pi-ai adds
+  `thread: {type: "create"}` (message-threads beta) after `onPayload`, so the harness requests carried it and the
+  controls did not.
+- **Arms** (fresh chat IDs per sample, so every hint takes effect):
+  - **A, cold:** a new chat ID, created, opened and prompted in one request.
+  - **B-short:** `/open` (DO created, `Harness.open`, `root()`), exactly 5.0 s of idle, then the prompt.
+  - **B-long:** 120 spares (30 per hint) opened at the start and left untouched. Each was prompted only once its idle
+    passed 10 min: actual idle 10.4–17.8 min, median 13.8. The Worker isolate stayed warm from the other traffic. Only
+    the DO idled.
+- **Interleaving.** 30 rounds were planned, each covering every hint in shuffled order. Per hint: open a spare, run arm
+  A on a new chat, then run the DO-direct control in that same cold-arm DO while the spare idles, then prompt the spare at
+  5 s. Each round also made two laptop-direct calls. From round 18 on, the long-idle spares were prompted as they came
+  due, 9–10 per round.
+- **Metrics.**
+  - **receipt:** client time to the `submitted` NDJSON event. It is written after `root.submit()` commits, so the
+    output gate holds it until the input is durable.
+  - **first text:** client time to the first view that contains model text. With a 1-token answer this was always the
+    committed answer entry, never a throttled partial.
+  - **Overhead vs direct:** our first text minus the laptop's direct TTFT, as percentile differences (p50 − p50,
+    p95 − p95). These are the gate metric.
+  - **Non-provider time:** per sample, first text minus pi-ai's own provider time (DO clock, `onPayload` → first
+    `text_delta`). It removes the provider's variance, which dominates the p95s. It is an *upper bound* on our overhead:
+    a direct call pays some network time too.
+- **Placement.** Every chat DO reported its egress colo by fetching `https://www.cloudflare.com/cdn-cgi/trace` from
+  inside itself.
+
+**Incident.** In round 30 a laptop→Anthropic `fetch` threw a network error (`fetch failed`). The bench did not catch it,
+so the run ended before round 30 and before T3. Everything collected through round 29, plus all but 9 long-idle
+spares, was written. The bench now records such a failure as a failed control and continues. T3 was then run in a
+**second short deployment of the same Worker** (`T3_ONLY=yes`: scripted model, no model key uploaded, no model calls),
+torn down and verified the same way. **N is therefore 29 per A/B-short cell, 27–28 per B-long cell, 58 laptop-direct
+calls and 29 DO-direct calls per hint.** Wall time: ~18 min for the main run, ~4 min for T3.
+
+### Controls: provider time to first token
+
+| control | n | p50 | p95 |
+|---|---|---|---|
+| Laptop (India) → `api.anthropic.com`, direct streaming fetch | 58 | **1019** | 1832 |
+| DO → provider, direct fetch, no hint (DO in CDG/MXP/MRS) | 29 | 896 | 1730 |
+| DO → provider, `apac` (NRT/HKG/SIN/KIX/ICN) | 29 | 906 | 1597 |
+| DO → provider, `weur` | 29 | 891 | 1466 |
+| DO → provider, `enam` (IAD/EWR/ATL/ORD/MIA) | 29 | **786** | 1390 |
+| In-harness provider time (pi-ai `onPayload` → first `text_delta`), A/B pooled per hint, p50 | | none 968–1031, apac 972–1057, weur 948–970, enam 860–891 | |
+
+For a one-word, no-thinking Haiku 5.5 reply, **the provider takes 0.8–1.0 s at p50 from anywhere.** Its p95 is 1.3–1.9 s,
+and that tail is larger than every overhead below. Headers and the first text arrived together in every direct call.
+Measured from a DO, the provider was ~100–230 ms faster at p50 than from the laptop, so placement barely matters for
+provider time: `enam` is ~100 ms better than Europe or `apac`. Inside the harness, the provider leg was 74–151 ms slower
+at p50 than the bare DO fetch from the same placement. That gap is pi-ai/SDK request building, and possibly the
+thread-create field the controls lacked. Not separated.
+
+### New chat: receipt and first text (ms, client clock)
+
+| arm | hint | n | receipt p50 / p95 | first text p50 / p95 | **overhead vs laptop direct p50 / p95** | non-provider time p50 / p95 |
+|---|---|---|---|---|---|---|
+| A cold | none | 29 | 465 / 627 | 1460 / 1920 | **441** / 87 | 432 / 549 |
+| B short (5 s) | none | 29 | 244 / 278 | 1158 / 1814 | **139** / −18 | 190 / 210 |
+| B long (≥10 min) | none | 27 | 329 / 415 | 1262 / 1490 | **243** / −342 | 307 / 366 |
+| A cold | apac | 29 | 781 / 951 | 1822 / 2504 | **803** / 672 | 762 / 926 |
+| B short | apac | 29 | 423 / 524 | 1358 / 1775 | **339** / −57 | 374 / 466 |
+| B long | apac | 28 | 451 / 549 | 1442 / 1856 | **423** / 24 | 436 / 508 |
+| A cold | weur | 29 | 528 / 756 | 1493 / 2445 | **474** / 613 | 499 / 593 |
+| B short | weur | 29 | 259 / 315 | 1159 / 1501 | **140** / −332 | 202 / 271 |
+| B long | weur | 28 | 331 / 673 | 1259 / 1715 | **240** / −117 | 291 / 510 |
+| A cold | enam | 29 | 506 / 781 | 1409 / 1873 | **390** / 41 | 450 / 714 |
+| B short | enam | 29 | 336 / 411 | 1175 / 1735 | **156** / −98 | 281 / 316 |
+| B long | enam | 28 | 425 / 602 | 1277 / 1464 | **258** / −368 | 392 / 538 |
+
+0 failures in 343 prompts. Negative p95 differences mean the cell's p95 landed below the laptop's p95: at n≈29 a
+p95 is the second-largest sample, and the provider tail decides it. **Read the p95 column of "overhead" as noise.** The
+non-provider p95 is the stable number.
+
+Where the non-provider time goes, no hint, p50, DO clock where marked:
+- DO work from request start to the provider dispatch reads 0 ms on the DO clock in every cell. The Workers clock
+  doesn't advance in synchronous SQLite work, so this says only "no I/O wait".
+- From the provider's first token to the committed answer showing in the stream: 5–7 ms (DO clock).
+- The rest is the client↔edge↔DO path, plus DO creation and the open for a cold chat:
+  - client time minus DO time at the text event is 425 ms for A cold, 183 ms for B-short and 299 ms for B-long;
+  - the edge RTT floor is ~138 ms (first hosted run);
+  - so **creating the DO and opening pi-durable costs ~240 ms**, close to the first hosted run (+275 new DO, +75 open).
+  - After ≥10 min idle a spare has been evicted: it is reconstructed and pi-durable reopened from storage. That costs
+    ~115 ms of the ~240 ms back.
+- TTFB ≈ receipt in every cell: the response headers did not leave the DO before the submit commit was durable.
+
+### Spare vs cold: gain on p95 (and p50), A minus B, ms
+
+| hint | first text, short idle | first text, long idle | non-provider, short idle | non-provider, long idle |
+|---|---|---|---|---|
+| none | 105 (302) | 430 (199) | 339 (242) | **183** (125) |
+| apac | 729 (464) | 648 (380) | 461 (388) | 419 (326) |
+| weur | 945 (334) | 730 (235) | 322 (297) | **82** (208) |
+| enam | 138 (234) | 409 (132) | 399 (169) | **177** (58) |
+
+### Tool RTT per placement (T3 rerun, local daemon connected, scripted model)
+
+The daemon runs on this laptop and reaches the ExecutorDO through MRS. Each hint got its own ExecutorDO, created with
+the hint before the daemon dialled in, and its own ChatDO with the same hint. Second deployment, ~20 min after the main
+run. One DO pair per hint, so each row is one colo pair.
+
+| hint | ExecutorDO / ChatDO colo | `Executor.call()` in ChatDO p50 / p95 (n=100) | gap between tool completions p50 / p95 (n=90) | Worker→ExecutorDO→daemon RPC p50 (n=30) | 10-tool turn p50 (n=10) |
+|---|---|---|---|---|---|
+| none | MXP / CDG | **180** / 202 | 180 / 187 | 153 | 2012 |
+| apac | ICN / SIN | **437** / 450 | 436 / 450 | 532 | 4666 |
+| weur | CDG / LIS | **197** / 243 | 197 / 202 | 156 | 2200 |
+| enam | EWR / ORD | **326** / 370 | 325 / 337 | 380 | 3559 |
+
+The no-hint number matches the first hosted run (205 ms). From this client, **`apac` costs 2.4× per tool call** and
+`enam` 1.8×: the device's socket enters at MRS, and `apac` placed the DOs in East Asia, not India.
+
+### Colos
+
+- **Client ingress:** MRS at every check, `loc=IN`. The laptop reached the provider host via BLR, and later MAA.
+- **DO egress, per hint, all 343 measured chats** (count of chats per colo):
+  - **none:** CDG 35, MXP 33, MRS 17. The default placement is Western Europe, next to the ingress colo.
+  - **apac:** HKG 24, NRT 22, SIN 21, KIX 12, ICN 7. **No placement in India**: `apac` spreads over East and Southeast
+    Asia.
+  - **weur:** CDG 31, MRS 22, AMS 9, LIS 9, MAD 8, LHR 7.
+  - **enam:** IAD 22, ATL 19, EWR 19, ORD 14, MIA 12.
+- One hint spreads new objects over 5–6 colos, so per-chat placement within a region is not stable.
+
+### Conclusions against the gates
+
+**(a) Fable: first-token overhead ≤ 300 ms p50 and ≤ 600 ms p95 versus a direct call.**
+- **Cold, chat created on submit: FAIL at every placement on p50.** Overhead is 441 ms with no hint, 390 `enam`, 474
+  `weur` and 803 `apac`. The p95 also fails for `apac` (672) and `weur` (613).
+- **With a spare: PASS for no hint, `weur` and `enam`, at both idle lengths.** p50 overhead is 139–156 ms after 5 s idle
+  and 240–258 ms after ≥10 min. The p95 differences are within the bound, though dominated by noise. The non-provider
+  p95 stays ≤ 538 ms there.
+- **`apac` fails even with a spare:** 339 / 423 ms p50.
+- So the gate holds only if a pre-opened ChatDO is waiting near the ingress colo. The no-hint default does that from
+  here.
+- Caveat: the "direct call" baseline is this laptop's own path to Anthropic, 1019 ms p50. That is 113–233 ms slower
+  than the same call from a DO, which flatters our numbers by about that much. Measured against the DO-direct control
+  from the same placement instead, the spare's p50 overhead is 262–389 ms after 5 s idle and 366–491 ms after
+  ≥10 min. **On that stricter baseline, (a) fails at p50 except for 5 s spares with no hint or `weur`** (262 / 268 ms).
+
+**(b) Astra: a spare is worth building only if it cuts p95 submit → first text by ≥ 200 ms, long idle included.**
+- **Taken literally on first-text p95, it passes for long idle at every hint** (409–730 ms). The same metric gives only
+  105 ms (none) and 138 ms (enam) for *short* idle, which is impossible on the mechanics: a 5 s spare can't be slower
+  than a 13 min one. At n≈29 the first-text p95 measures the provider's tail, not the spare.
+- **On non-provider time, where the provider's variance is removed per sample, a long-idle spare saves 183 ms (none),
+  82 ms (weur) and 177 ms (enam) at p95, and 58–208 ms at p50. That is under the 200 ms bar.** It passes only for
+  `apac` (419), where cold is the most expensive.
+- **Verdict: not met for the placements that pass (a).** After ≥10 min of idle a spare has been evicted, and reopening
+  it gives back about half of what it saved.
+- A spare kept warm (B-short-like) saves 322–461 ms at p95, but that needs keep-alive traffic. This run deliberately
+  excluded it, and it was not costed.
+
+**Other findings.**
+- The provider's own TTFT (0.8–1.0 s p50, 1.3–1.9 s p95 for one word) is 2–4× larger than anything we add.
+- Placement changes provider time by ≤ ~100 ms (`enam` best) and tool calls by 150–250 ms each (`apac`/`enam` worse,
+  from this client).
+- Default placement (none ≈ `weur`) is the best overall for an India client routed to MRS.
+- The bundle grew to 1.66 MiB (336 KiB gzip) with pi-ai's Anthropic SDK. Wrangler reported 56 ms Worker startup.
+
+### Not measured
+
+- Round 30 and the last 9 long-idle spares (see Incident). T3 came from a separate short deployment, with one DO pair
+  per hint.
+- `wnam` and the other hints. The OpenAI control (optional; skipped).
+- Any client other than this laptop through MRS: no nearby-colo client, no real browser, no HTTP/2, no
+  cold-connection (TLS) cost. Every measured request reused a warm connection.
+- Isolate cold start: the isolate stayed warm throughout, and only DO idle was tested. Idle beyond ~18 min.
+- Streaming cadence of longer answers. The 1-token answer always arrived as the committed entry, so the 100 ms
+  partial throttle and per-chunk commit cost were not exercised. Real-model tool calls (T3 used the scripted model).
+  Thinking enabled. Prompt caching (prompt below the minimum).
+- Whether the thread-create field explains the 74–151 ms gap between the in-harness provider leg and the bare DO fetch.
+- That `submitted` reached the client only after a durable commit was inferred (output gates, TTFB ≈ receipt), not
+  proven.
+- Concurrency, and cost of keeping spares warm.
 
 ## Method
 

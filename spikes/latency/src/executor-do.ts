@@ -6,6 +6,7 @@
 //   DO -> daemon  {type:"ready", instance, wakes} {type:"tool", id, req}                           {type:"probe-ack", ...}
 import { DurableObject } from "cloudflare:workers";
 import type { Env } from "./env.ts";
+import { cfTrace } from "./trace.ts";
 import type { DropPolicy, ExecRequest, ExecResult } from "./executor.ts";
 
 const CALL_TIMEOUT_MS = 30_000;
@@ -168,6 +169,11 @@ export class ExecutorDO extends DurableObject<Env> {
       orphans: this.ctx.storage.kv.get<number>("orphans") ?? 0,
       joins: this.ctx.storage.kv.get<number>("joins") ?? 0,
     };
+  }
+
+  /** Egress colo of this object (Cloudflare trace fetched from inside it). */
+  async where() {
+    return { ...(await cfTrace()), instance: this.instance };
   }
 
   /** Reset the object, as a deploy or an eviction would: every socket drops, in-memory pending calls are lost. */

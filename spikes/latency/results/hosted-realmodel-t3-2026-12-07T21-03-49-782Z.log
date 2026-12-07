@@ -1,0 +1,621 @@
+client trace {"colo":"MRS","http":"http/1.1","loc":"IN","tls":"TLSv1.3"} provider host trace {"colo":"MAA","loc":"IN"}
+T3 hint=none
+  colos exec=MXP chat=CDG executor.call p50=180 p95=202 gap p50=180 direct rpc p50=153
+T3 hint=apac
+  colos exec=ICN chat=SIN executor.call p50=437 p95=450 gap p50=436 direct rpc p50=532
+T3 hint=weur
+  colos exec=CDG chat=LIS executor.call p50=197 p95=243 gap p50=197 direct rpc p50=156
+T3 hint=enam
+  colos exec=EWR chat=ORD executor.call p50=326 p95=370 gap p50=325 direct rpc p50=380
+wrote /Users/garv/code/rewrite/neander-v2/spikes/latency/results/hosted-realmodel-t3-2026-12-07T21-03-49-782Z.json and .raw.json
+{
+ "laptop_direct": {
+  "ttft": {
+   "n": 0
+  },
+  "headers": {
+   "n": 0
+  },
+  "newConn": 0
+ },
+ "do_direct": {
+  "none": {
+   "ttft": {
+    "n": 0
+   },
+   "headers": {
+    "n": 0
+   }
+  },
+  "apac": {
+   "ttft": {
+    "n": 0
+   },
+   "headers": {
+    "n": 0
+   }
+  },
+  "weur": {
+   "ttft": {
+    "n": 0
+   },
+   "headers": {
+    "n": 0
+   }
+  },
+  "enam": {
+   "ttft": {
+    "n": 0
+   },
+   "headers": {
+    "n": 0
+   }
+  }
+ },
+ "arms": {
+  "A_cold.none": {
+   "n": 0,
+   "failed": 0,
+   "receipt": {
+    "n": 0
+   },
+   "first_text": {
+    "n": 0
+   },
+   "settled": {
+    "n": 0
+   },
+   "overhead_vs_laptop": {
+    "p50": null,
+    "p95": null
+   },
+   "do_submitted": {
+    "n": 0
+   },
+   "do_dispatch": {
+    "n": 0
+   },
+   "do_provider_ttft": {
+    "n": 0
+   },
+   "do_token_to_text_event": {
+    "n": 0
+   },
+   "client_minus_do_text": {
+    "n": 0
+   },
+   "text_via": {
+    "partial": 0,
+    "entry": 0
+   },
+   "new_conn": 0,
+   "overhead_vs_do_direct": {
+    "p50": null,
+    "p95": null
+   }
+  },
+  "B_short.none": {
+   "n": 0,
+   "failed": 0,
+   "receipt": {
+    "n": 0
+   },
+   "first_text": {
+    "n": 0
+   },
+   "settled": {
+    "n": 0
+   },
+   "idle": {
+    "n": 0
+   },
+   "overhead_vs_laptop": {
+    "p50": null,
+    "p95": null
+   },
+   "do_submitted": {
+    "n": 0
+   },
+   "do_dispatch": {
+    "n": 0
+   },
+   "do_provider_ttft": {
+    "n": 0
+   },
+   "do_token_to_text_event": {
+    "n": 0
+   },
+   "client_minus_do_text": {
+    "n": 0
+   },
+   "text_via": {
+    "partial": 0,
+    "entry": 0
+   },
+   "new_conn": 0,
+   "overhead_vs_do_direct": {
+    "p50": null,
+    "p95": null
+   }
+  },
+  "B_long.none": {
+   "n": 0,
+   "failed": 0,
+   "receipt": {
+    "n": 0
+   },
+   "first_text": {
+    "n": 0
+   },
+   "settled": {
+    "n": 0
+   },
+   "idle": {
+    "n": 0
+   },
+   "overhead_vs_laptop": {
+    "p50": null,
+    "p95": null
+   },
+   "do_submitted": {
+    "n": 0
+   },
+   "do_dispatch": {
+    "n": 0
+   },
+   "do_provider_ttft": {
+    "n": 0
+   },
+   "do_token_to_text_event": {
+    "n": 0
+   },
+   "client_minus_do_text": {
+    "n": 0
+   },
+   "text_via": {
+    "partial": 0,
+    "entry": 0
+   },
+   "new_conn": 0,
+   "overhead_vs_do_direct": {
+    "p50": null,
+    "p95": null
+   }
+  },
+  "A_cold.apac": {
+   "n": 0,
+   "failed": 0,
+   "receipt": {
+    "n": 0
+   },
+   "first_text": {
+    "n": 0
+   },
+   "settled": {
+    "n": 0
+   },
+   "overhead_vs_laptop": {
+    "p50": null,
+    "p95": null
+   },
+   "do_submitted": {
+    "n": 0
+   },
+   "do_dispatch": {
+    "n": 0
+   },
+   "do_provider_ttft": {
+    "n": 0
+   },
+   "do_token_to_text_event": {
+    "n": 0
+   },
+   "client_minus_do_text": {
+    "n": 0
+   },
+   "text_via": {
+    "partial": 0,
+    "entry": 0
+   },
+   "new_conn": 0,
+   "overhead_vs_do_direct": {
+    "p50": null,
+    "p95": null
+   }
+  },
+  "B_short.apac": {
+   "n": 0,
+   "failed": 0,
+   "receipt": {
+    "n": 0
+   },
+   "first_text": {
+    "n": 0
+   },
+   "settled": {
+    "n": 0
+   },
+   "idle": {
+    "n": 0
+   },
+   "overhead_vs_laptop": {
+    "p50": null,
+    "p95": null
+   },
+   "do_submitted": {
+    "n": 0
+   },
+   "do_dispatch": {
+    "n": 0
+   },
+   "do_provider_ttft": {
+    "n": 0
+   },
+   "do_token_to_text_event": {
+    "n": 0
+   },
+   "client_minus_do_text": {
+    "n": 0
+   },
+   "text_via": {
+    "partial": 0,
+    "entry": 0
+   },
+   "new_conn": 0,
+   "overhead_vs_do_direct": {
+    "p50": null,
+    "p95": null
+   }
+  },
+  "B_long.apac": {
+   "n": 0,
+   "failed": 0,
+   "receipt": {
+    "n": 0
+   },
+   "first_text": {
+    "n": 0
+   },
+   "settled": {
+    "n": 0
+   },
+   "idle": {
+    "n": 0
+   },
+   "overhead_vs_laptop": {
+    "p50": null,
+    "p95": null
+   },
+   "do_submitted": {
+    "n": 0
+   },
+   "do_dispatch": {
+    "n": 0
+   },
+   "do_provider_ttft": {
+    "n": 0
+   },
+   "do_token_to_text_event": {
+    "n": 0
+   },
+   "client_minus_do_text": {
+    "n": 0
+   },
+   "text_via": {
+    "partial": 0,
+    "entry": 0
+   },
+   "new_conn": 0,
+   "overhead_vs_do_direct": {
+    "p50": null,
+    "p95": null
+   }
+  },
+  "A_cold.weur": {
+   "n": 0,
+   "failed": 0,
+   "receipt": {
+    "n": 0
+   },
+   "first_text": {
+    "n": 0
+   },
+   "settled": {
+    "n": 0
+   },
+   "overhead_vs_laptop": {
+    "p50": null,
+    "p95": null
+   },
+   "do_submitted": {
+    "n": 0
+   },
+   "do_dispatch": {
+    "n": 0
+   },
+   "do_provider_ttft": {
+    "n": 0
+   },
+   "do_token_to_text_event": {
+    "n": 0
+   },
+   "client_minus_do_text": {
+    "n": 0
+   },
+   "text_via": {
+    "partial": 0,
+    "entry": 0
+   },
+   "new_conn": 0,
+   "overhead_vs_do_direct": {
+    "p50": null,
+    "p95": null
+   }
+  },
+  "B_short.weur": {
+   "n": 0,
+   "failed": 0,
+   "receipt": {
+    "n": 0
+   },
+   "first_text": {
+    "n": 0
+   },
+   "settled": {
+    "n": 0
+   },
+   "idle": {
+    "n": 0
+   },
+   "overhead_vs_laptop": {
+    "p50": null,
+    "p95": null
+   },
+   "do_submitted": {
+    "n": 0
+   },
+   "do_dispatch": {
+    "n": 0
+   },
+   "do_provider_ttft": {
+    "n": 0
+   },
+   "do_token_to_text_event": {
+    "n": 0
+   },
+   "client_minus_do_text": {
+    "n": 0
+   },
+   "text_via": {
+    "partial": 0,
+    "entry": 0
+   },
+   "new_conn": 0,
+   "overhead_vs_do_direct": {
+    "p50": null,
+    "p95": null
+   }
+  },
+  "B_long.weur": {
+   "n": 0,
+   "failed": 0,
+   "receipt": {
+    "n": 0
+   },
+   "first_text": {
+    "n": 0
+   },
+   "settled": {
+    "n": 0
+   },
+   "idle": {
+    "n": 0
+   },
+   "overhead_vs_laptop": {
+    "p50": null,
+    "p95": null
+   },
+   "do_submitted": {
+    "n": 0
+   },
+   "do_dispatch": {
+    "n": 0
+   },
+   "do_provider_ttft": {
+    "n": 0
+   },
+   "do_token_to_text_event": {
+    "n": 0
+   },
+   "client_minus_do_text": {
+    "n": 0
+   },
+   "text_via": {
+    "partial": 0,
+    "entry": 0
+   },
+   "new_conn": 0,
+   "overhead_vs_do_direct": {
+    "p50": null,
+    "p95": null
+   }
+  },
+  "A_cold.enam": {
+   "n": 0,
+   "failed": 0,
+   "receipt": {
+    "n": 0
+   },
+   "first_text": {
+    "n": 0
+   },
+   "settled": {
+    "n": 0
+   },
+   "overhead_vs_laptop": {
+    "p50": null,
+    "p95": null
+   },
+   "do_submitted": {
+    "n": 0
+   },
+   "do_dispatch": {
+    "n": 0
+   },
+   "do_provider_ttft": {
+    "n": 0
+   },
+   "do_token_to_text_event": {
+    "n": 0
+   },
+   "client_minus_do_text": {
+    "n": 0
+   },
+   "text_via": {
+    "partial": 0,
+    "entry": 0
+   },
+   "new_conn": 0,
+   "overhead_vs_do_direct": {
+    "p50": null,
+    "p95": null
+   }
+  },
+  "B_short.enam": {
+   "n": 0,
+   "failed": 0,
+   "receipt": {
+    "n": 0
+   },
+   "first_text": {
+    "n": 0
+   },
+   "settled": {
+    "n": 0
+   },
+   "idle": {
+    "n": 0
+   },
+   "overhead_vs_laptop": {
+    "p50": null,
+    "p95": null
+   },
+   "do_submitted": {
+    "n": 0
+   },
+   "do_dispatch": {
+    "n": 0
+   },
+   "do_provider_ttft": {
+    "n": 0
+   },
+   "do_token_to_text_event": {
+    "n": 0
+   },
+   "client_minus_do_text": {
+    "n": 0
+   },
+   "text_via": {
+    "partial": 0,
+    "entry": 0
+   },
+   "new_conn": 0,
+   "overhead_vs_do_direct": {
+    "p50": null,
+    "p95": null
+   }
+  },
+  "B_long.enam": {
+   "n": 0,
+   "failed": 0,
+   "receipt": {
+    "n": 0
+   },
+   "first_text": {
+    "n": 0
+   },
+   "settled": {
+    "n": 0
+   },
+   "idle": {
+    "n": 0
+   },
+   "overhead_vs_laptop": {
+    "p50": null,
+    "p95": null
+   },
+   "do_submitted": {
+    "n": 0
+   },
+   "do_dispatch": {
+    "n": 0
+   },
+   "do_provider_ttft": {
+    "n": 0
+   },
+   "do_token_to_text_event": {
+    "n": 0
+   },
+   "client_minus_do_text": {
+    "n": 0
+   },
+   "text_via": {
+    "partial": 0,
+    "entry": 0
+   },
+   "new_conn": 0,
+   "overhead_vs_do_direct": {
+    "p50": null,
+    "p95": null
+   }
+  }
+ },
+ "colos": {
+  "none": {},
+  "apac": {},
+  "weur": {},
+  "enam": {}
+ },
+ "spare_gain": {
+  "none": {
+   "short": {
+    "p50": null,
+    "p95": null
+   },
+   "long": {
+    "p50": null,
+    "p95": null
+   }
+  },
+  "apac": {
+   "short": {
+    "p50": null,
+    "p95": null
+   },
+   "long": {
+    "p50": null,
+    "p95": null
+   }
+  },
+  "weur": {
+   "short": {
+    "p50": null,
+    "p95": null
+   },
+   "long": {
+    "p50": null,
+    "p95": null
+   }
+  },
+  "enam": {
+   "short": {
+    "p50": null,
+    "p95": null
+   },
+   "long": {
+    "p50": null,
+    "p95": null
+   }
+  }
+ }
+}
