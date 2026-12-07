@@ -8,6 +8,7 @@ Status: research phase. Date: 2026-12-03. **The system spec now lives in [`../sp
 |---|---|
 | [t3code.md](t3code.md) | T3 Code practices: Effect, contracts, deciders, outbox, lint rules |
 | [opencode.md](opencode.md) | OpenCode v2: runs inside a DO, `WorkspaceDriver`, permissions, generated SDK |
+| [opencode-engineering-practice.md](opencode-engineering-practice.md) | How OpenCode keeps its engineering practice: AGENTS.md rules, executable lint, CI, PR governance for AI contributions, flags, specs |
 | [neander-baseline.md](neander-baseline.md) | What the MVP proves, its gaps, and what production must keep or drop |
 | [external.md](external.md) | Pi and pi-durable, Cloudflare limits, connectivity options, gstack, the Electron kit |
 | [verification.md](verification.md) | Verification ladder R0–R9, invariants, Quint |
