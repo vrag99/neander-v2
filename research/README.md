@@ -20,6 +20,7 @@ Status: research phase. Date: 2026-12-03. **The system spec now lives in [`../sp
 | [formal-verification-primer.md](formal-verification-primer.md) | What formal verification is concretely: state machines, model checking, inductive-invariant proofs; runnable example in `../spikes/formal-primer/` |
 | [aws-spec-practice.md](aws-spec-practice.md) | How AWS specifies systems (TLA+, P, ShardStore reference models, PObserve) and the mapping to Neander |
 | [ai-app-verification.md](ai-app-verification.md) | Verifying AI-generated apps: industry practice, Claude Code/Codex/Kiro/Replit, formal options |
+| [verification-at-scale.md](verification-at-scale.md) | How large codebases keep their laws: AWS, MongoDB, CCF, etcd, Datadog FETCh, Elastic, FoundationDB, TigerBeetle, Dropbox, WarpStream; unknown outcomes (Jepsen, Temporal, Stripe, Kubernetes); process containment on macOS vs Linux; ten patterns mapped to Neander |
 | [round2/synthesis.md](round2/synthesis.md) | Round 2 (2026-12-08): whiteboard decisions, Fable vs Astra debate on latency, sandboxing, git/deploys, BYOK, invariants |
 | [round2/practices/playbook.md](round2/practices/playbook.md) | Engineering playbook distilled from T3 Code and OpenCode by four Sol reports (2026-12-08) |
 | [../spikes/latency/](../spikes/latency/) | Timing harness (local workerd; hosted run pending approval) |
