@@ -15,6 +15,7 @@ Status: research phase. Date: 2026-12-03. **The system spec now lives in [`../sp
 | [frontend-and-state-machines.md](frontend-and-state-machines.md) | React 19 + Compiler, shadcn, porting the design system, XState and deciders |
 | [billing.md](billing.md) | Phase 1 BYOK + Stigg, Phase 2 universal balance ledger |
 | [astra-round1.md](astra-round1.md) | Adversarial review by GPT-6.2 Astra |
+| [formal-verification-primer.md](formal-verification-primer.md) | What formal verification is concretely: state machines, model checking, inductive-invariant proofs; runnable example in `../spikes/formal-primer/` |
 | [aws-spec-practice.md](aws-spec-practice.md) | How AWS specifies systems (TLA+, P, ShardStore reference models, PObserve) and the mapping to Neander |
 | [ai-app-verification.md](ai-app-verification.md) | Verifying AI-generated apps: industry practice, Claude Code/Codex/Kiro/Replit, formal options |
 | [../spikes/latency/](../spikes/latency/) | Timing harness (local workerd; hosted run pending approval) |
