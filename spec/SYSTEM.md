@@ -1,6 +1,6 @@
 # Neander v2 system specification
 
-Status: **draft v0.2**, 2026-12-08. This is the source of truth for the architecture. Code, models and tests conform to it. A change to anything in sections 2, 3, 5 or 6 needs a human-reviewed diff to this file; those sections are meant to be `CODEOWNERS`-protected. How to change this file, and when a change is required: [`PROCESS.md`](PROCESS.md).
+Status: **draft v0.3**, 2026-12-08. This is the source of truth for the architecture. Code, models and tests conform to it. A change to anything in sections 2, 3, 5 or 6 needs a human-reviewed diff to this file; those sections are meant to be `CODEOWNERS`-protected. How to change this file, and when a change is required: [`PROCESS.md`](PROCESS.md).
 
 Sources: `research/README.md` (working decisions), `research/astra-round1.md` (review), `research/verification.md` (ladder), `research/billing.md` (ledger), `research/frontend-and-state-machines.md` (deciders, XState), `spikes/latency/RESULTS.md` (measurements). Where this spec and a research file disagree, the spec wins and the research file is historical.
 
@@ -119,6 +119,29 @@ Specified in `research/billing.md`, "Ledger invariants for the Quint model." Its
 
 Each invariant has a **named mutant** that the checker must catch (a negative control). Invariants are numbered for reference from code and tests.
 
+### 5.0 Base laws, by question
+
+These are Neander's **base laws**: the system-wide laws, set before features and changed only through a decision record in `spec/decisions/` (`PROCESS.md` §2a). Every feature spec answers the same questions for itself (`spec/features/TEMPLATE.md`). The rationale and the comparison with other teams and with legacy are in `research/base-and-feature-laws.md`.
+
+| # | Question | Base laws |
+|---|---|---|
+| 1 | Who owns each fact? | §2 one owner per fact; B10 one implementation per concern |
+| 2 | How is each action identified? | S1, S2; §6 idempotency keys; call ID = Pi task ID |
+| 3 | What can fail? | §3 F1–F10 |
+| 4 | Who may do what? | S6, S9, S10; §6 default-deny capabilities |
+| 5 | What order, and how many writers? | S4, S5, S7, S8, S11 |
+| 6 | Can the system lie? | S2, S3; the `Unknown` state; §6 results acknowledged |
+| 7 | Does everything finish? | L1–L3 |
+| 8 | What is not promised? | §7 |
+| 9 | Do old clients keep working? | B9 |
+
+**Proposed base laws** (status *proposed*; see `spec/decisions/0001-base-laws.md`):
+
+| ID | Law | Mutant that must fail | Why |
+|---|---|---|---|
+| **B9 Compatibility** | A backend release accepts every wire-protocol version still in its supported window. A breaking change ships as a new protocol version, with the old version's behaviour isolated in one adapter, never in core code. Every operation keeps exactly one identity across versions | Remove a field from the current schema without a version bump; the compatibility test against the previous version's fixtures must fail | The installed daemon and client outlive backend releases; legacy calls got "two valid identities" (astra §E). Stripe has kept this law since 2011 |
+| **B10 OneImplementation** | Each concern (agent loop, git operations, identity, schema) has exactly one implementation. A second one needs a decision record naming when the first is retired | A second module exporting the same capability; a dependency-boundary lint must fail | Legacy had three agent loops and two implementations each of git and cloud identity, held together by parity tests |
+
 ### 5.1 Safety
 
 | ID | Invariant | Mutant that must fail |
@@ -204,3 +227,4 @@ DO placement (`locationHint`) is open: it trades tool-call latency against laten
 
 - v0.1 (2026-12-08): first draft from `research/` and the latency spike.
 - v0.2 (2026-12-08): added the executable reference-model layer (from S3 ShardStore) and the spec process in `PROCESS.md`.
+- v0.3 (2026-12-08): §5.0 indexes the base laws by question; proposed B9 Compatibility and B10 OneImplementation (decision 0001).

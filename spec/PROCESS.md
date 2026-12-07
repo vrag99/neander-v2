@@ -1,6 +1,6 @@
 # How Neander writes and keeps specs
 
-Status: draft v0.1, 2026-12-08. This file defines the process. [`SYSTEM.md`](SYSTEM.md) holds the spec itself. The reasoning and evidence are in [`../research/aws-spec-practice.md`](../research/aws-spec-practice.md). A complete worked example on a small app is in [`../examples/todo-next/`](../examples/todo-next/README.md).
+Status: draft v0.2, 2026-12-08. This file defines the process. [`SYSTEM.md`](SYSTEM.md) holds the spec itself. The reasoning and evidence are in [`../research/aws-spec-practice.md`](../research/aws-spec-practice.md). A complete worked example on a small app is in [`../examples/todo-next/`](../examples/todo-next/README.md).
 
 AWS's practice comes down to three things. Model the design before building it. Keep an executable model next to the code so the spec cannot rot. Check production against the spec. This file turns that into rules for Neander.
 
@@ -25,9 +25,19 @@ A change needs a spec PR **before** its code PR when it does any of the followin
 
 Everything else, such as UI, CRUD, copy and styling, needs acceptance criteria in the PR and the usual tests, not a spec PR.
 
+## 2a. Base laws and feature laws
+
+This is the same split Spec Kit (constitution plus feature specs), Kiro (steering plus specs), AWS (a spec per feature) and Stripe (standing idempotency and compatibility laws) use. Evidence, and how legacy handled it: `../research/base-and-feature-laws.md`.
+
+- **Base laws** are `SYSTEM.md` §5.0. They are the answers to nine questions: ownership, identity, failures, authority, ordering, honesty, termination, non-guarantees and compatibility. They are set before features.
+- **Feature laws** live in `features/<feature>.md`, written from `features/TEMPLATE.md` before the code. The template's **constitution check** (§2) asks each feature the same nine questions.
+- A feature may **add** laws, but never **weaken** a base law. Adding, weakening or removing a base law is an **amendment**. It needs a decision record in `decisions/` first, with a rationale, code-owner approval, a compatibility assessment (B9) and the updated mutant.
+- A law that no tool can check is a goal, not a law. Record it as a goal.
+- Every change re-checks **all** laws, base and feature. New features usually break old laws.
+
 ## 3. Writing a spec change: the template
 
-Write **what must go right**, not a list of what might go wrong (AWS's TLA+ lesson). A spec PR fills in:
+For a feature, start from [`features/TEMPLATE.md`](features/TEMPLATE.md), which includes the constitution check. For a change to the system spec itself, write **what must go right**, not a list of what might go wrong (AWS's TLA+ lesson). A spec PR fills in:
 
 1. **Problem.** One paragraph: what user-visible behaviour this enables or protects.
 2. **Ownership.** Which component owns each new fact, and who may only project it.
