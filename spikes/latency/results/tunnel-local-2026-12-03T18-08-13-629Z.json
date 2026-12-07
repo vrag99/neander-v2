@@ -1,0 +1,424 @@
+{
+  "meta": {
+    "run": "2026-12-03T18-08-13-629Z",
+    "label": "local",
+    "hosted": false,
+    "withCloudflared": false,
+    "connector": "http-daemon (local: no cloudflared)",
+    "base": "wrangler dev (local workerd)",
+    "node": "v26.8.1",
+    "os": "Darwin 27.0.0 arm64",
+    "cpu": "Apple M5",
+    "command": "/Users/garv/code/rewrite/neander-v2/spikes/latency/bench/tunnel-bench.mjs --label local"
+  },
+  "metrics": {
+    "X1.ws.client_rtt": {
+      "desc": "bench -> Worker -> ExecutorDO -> WS -> daemon -> back",
+      "n": 100,
+      "p50": 5.9,
+      "p95": 10.9,
+      "max": 17.24,
+      "min": 3.5,
+      "mean": 6.2
+    },
+    "X1.tunnel.client_rtt": {
+      "desc": "bench -> Worker -> TunnelExecutor -> HTTP daemon -> back",
+      "n": 100,
+      "p50": 5.42,
+      "p95": 9.27,
+      "max": 21.79,
+      "min": 3.98,
+      "mean": 6.04
+    },
+    "X1.ws.worker_side": {
+      "desc": "Worker-measured executor call, ws (ms granularity)",
+      "n": 100,
+      "p50": 1,
+      "p95": 2,
+      "max": 5,
+      "min": 0,
+      "mean": 1.06
+    },
+    "X1.tunnel.worker_side": {
+      "desc": "Worker-measured executor call, tunnel (ms granularity)",
+      "n": 100,
+      "p50": 1,
+      "p95": 2,
+      "max": 6,
+      "min": 1,
+      "mean": 1.46
+    },
+    "X2.ws.turn_0_tools": {
+      "desc": "warm turn, no tools",
+      "n": 30,
+      "p50": 11.5,
+      "p95": 23.18,
+      "max": 66.05,
+      "min": 8.75,
+      "mean": 14.82
+    },
+    "X2.ws.turn_1_tool": {
+      "desc": "warm turn, 1 read_file",
+      "n": 30,
+      "p50": 23.55,
+      "p95": 48.85,
+      "max": 131.25,
+      "min": 16.66,
+      "mean": 29.59
+    },
+    "X2.ws.turn_10_tools": {
+      "desc": "warm turn, 10 read_file",
+      "n": 30,
+      "p50": 138.57,
+      "p95": 257.26,
+      "max": 382.13,
+      "min": 87.4,
+      "mean": 154.72
+    },
+    "X2.ws.executor_call_in_chatdo": {
+      "desc": "ChatDO-observed Executor.call() (DO clock)",
+      "n": 300,
+      "p50": 3,
+      "p95": 9,
+      "max": 23,
+      "min": 1,
+      "mean": 4.04
+    },
+    "X2.tunnel.turn_0_tools": {
+      "desc": "warm turn, no tools",
+      "n": 30,
+      "p50": 7.45,
+      "p95": 9.54,
+      "max": 10.53,
+      "min": 6.13,
+      "mean": 7.65
+    },
+    "X2.tunnel.turn_1_tool": {
+      "desc": "warm turn, 1 read_file",
+      "n": 30,
+      "p50": 18.81,
+      "p95": 63.43,
+      "max": 70.06,
+      "min": 15.09,
+      "mean": 23.4
+    },
+    "X2.tunnel.turn_10_tools": {
+      "desc": "warm turn, 10 read_file",
+      "n": 30,
+      "p50": 99.35,
+      "p95": 153.69,
+      "max": 157.75,
+      "min": 64.84,
+      "mean": 102.66
+    },
+    "X2.tunnel.executor_call_in_chatdo": {
+      "desc": "ChatDO-observed Executor.call() (DO clock)",
+      "n": 300,
+      "p50": 2,
+      "p95": 4,
+      "max": 8,
+      "min": 1,
+      "mean": 2.19
+    },
+    "X345.tunnel.start_to_ready": {
+      "desc": "process spawn -> ready (cloudflared: metrics /ready; daemon: hello/ready or listening)",
+      "n": 10,
+      "p50": 98.43,
+      "p95": 256.86,
+      "max": 256.86,
+      "min": 54.53,
+      "mean": 113.12
+    },
+    "X345.tunnel.start_to_first_ok": {
+      "desc": "process spawn -> first OK call through the Worker",
+      "n": 10,
+      "p50": 119.24,
+      "p95": 316.3,
+      "max": 316.3,
+      "min": 64.93,
+      "mean": 153.33
+    },
+    "X345.tunnel.kill_restart_to_first_ok": {
+      "desc": "SIGKILL, restart at once -> first OK call",
+      "n": 10,
+      "p50": 64.74,
+      "p95": 83.21,
+      "max": 83.21,
+      "min": 58.12,
+      "mean": 67.52
+    },
+    "X345.tunnel.outage_restart_to_first_ok": {
+      "desc": "after 5000 ms down: restart -> first OK call",
+      "n": 5,
+      "p50": 87.59,
+      "p95": 168.86,
+      "max": 168.86,
+      "min": 79.01,
+      "mean": 106.23
+    },
+    "X345.tunnel.failed_call_latency": {
+      "desc": "latency of calls that failed while down (how fast 'down' is reported)",
+      "n": 97,
+      "p50": 11,
+      "p95": 22,
+      "max": 42,
+      "min": 5,
+      "mean": 12.11
+    },
+    "W345.ws.start_to_ready": {
+      "desc": "process spawn -> ready (cloudflared: metrics /ready; daemon: hello/ready or listening)",
+      "n": 10,
+      "p50": 66.76,
+      "p95": 99.93,
+      "max": 99.93,
+      "min": 62.93,
+      "mean": 72.99
+    },
+    "W345.ws.start_to_first_ok": {
+      "desc": "process spawn -> first OK call through the Worker",
+      "n": 10,
+      "p50": 80.74,
+      "p95": 108.3,
+      "max": 108.3,
+      "min": 72.9,
+      "mean": 84.03
+    },
+    "W345.ws.kill_restart_to_first_ok": {
+      "desc": "SIGKILL, restart at once -> first OK call",
+      "n": 10,
+      "p50": 72.78,
+      "p95": 112.87,
+      "max": 112.87,
+      "min": 59.62,
+      "mean": 79.51
+    },
+    "W345.ws.outage_restart_to_first_ok": {
+      "desc": "after 5000 ms down: restart -> first OK call",
+      "n": 5,
+      "p50": 78.07,
+      "p95": 185.34,
+      "max": 185.34,
+      "min": 61.46,
+      "mean": 97.56
+    },
+    "W345.ws.failed_call_latency": {
+      "desc": "latency of calls that failed while down (how fast 'down' is reported)",
+      "n": 96,
+      "p50": 12,
+      "p95": 24,
+      "max": 64,
+      "min": 4,
+      "mean": 13.05
+    }
+  },
+  "derived": {
+    "ws_per_tool_call_ms_from_10": 12.71,
+    "tunnel_per_tool_call_ms_from_10": 9.19
+  },
+  "failures": {
+    "X345.tunnel": {
+      "200 The tunnel executor is unreachable; outcome unknown. (Error: Network connection lost.)": 97
+    },
+    "W345.ws": {
+      "200 The executor is offline.": 96
+    }
+  },
+  "x6": [
+    {
+      "retries": 0,
+      "i": 0,
+      "effects": 0,
+      "outcome": "lost: never executed",
+      "ms": 1213,
+      "agentSaw": [
+        "error: The tunnel executor is unreachable; outcome unknown. (Error: Network connection lost.)",
+        "error: The tunnel executor is unreachable; outcome unknown. (Error: Network connection lost.)"
+      ],
+      "sends": [
+        1,
+        1
+      ],
+      "dedup": [
+        false,
+        false
+      ]
+    },
+    {
+      "retries": 0,
+      "i": 1,
+      "effects": 0,
+      "outcome": "lost: never executed",
+      "ms": 1092,
+      "agentSaw": [
+        "error: The tunnel executor is unreachable; outcome unknown. (Error: Network connection lost.)",
+        "error: The tunnel executor is unreachable; outcome unknown. (Error: Network connection lost.)"
+      ],
+      "sends": [
+        1,
+        1
+      ],
+      "dedup": [
+        false,
+        false
+      ]
+    },
+    {
+      "retries": 0,
+      "i": 2,
+      "effects": 0,
+      "outcome": "lost: never executed",
+      "ms": 1101,
+      "agentSaw": [
+        "error: The tunnel executor is unreachable; outcome unknown. (Error: Network connection lost.)",
+        "error: The tunnel executor is unreachable; outcome unknown. (Error: Network connection lost.)"
+      ],
+      "sends": [
+        1,
+        1
+      ],
+      "dedup": [
+        false,
+        false
+      ]
+    },
+    {
+      "retries": 0,
+      "i": 3,
+      "effects": 0,
+      "outcome": "lost: never executed",
+      "ms": 1074,
+      "agentSaw": [
+        "error: The tunnel executor is unreachable; outcome unknown. (Error: Network connection lost.)",
+        "error: The tunnel executor is unreachable; outcome unknown. (Error: Network connection lost.)"
+      ],
+      "sends": [
+        1,
+        1
+      ],
+      "dedup": [
+        false,
+        false
+      ]
+    },
+    {
+      "retries": 0,
+      "i": 4,
+      "effects": 0,
+      "outcome": "lost: never executed",
+      "ms": 1210,
+      "agentSaw": [
+        "error: The tunnel executor is unreachable; outcome unknown. (Error: Network connection lost.)",
+        "error: The tunnel executor is unreachable; outcome unknown. (Error: Network connection lost.)"
+      ],
+      "sends": [
+        1,
+        1
+      ],
+      "dedup": [
+        false,
+        false
+      ]
+    },
+    {
+      "retries": 6,
+      "i": 0,
+      "effects": 1,
+      "outcome": "exactly once, success on first result",
+      "ms": 2243,
+      "agentSaw": [
+        "ok"
+      ],
+      "sends": [
+        4
+      ],
+      "dedup": [
+        false
+      ]
+    },
+    {
+      "retries": 6,
+      "i": 1,
+      "effects": 1,
+      "outcome": "exactly once, success on first result",
+      "ms": 1950,
+      "agentSaw": [
+        "ok"
+      ],
+      "sends": [
+        4
+      ],
+      "dedup": [
+        false
+      ]
+    },
+    {
+      "retries": 6,
+      "i": 2,
+      "effects": 1,
+      "outcome": "exactly once, success on first result",
+      "ms": 1897,
+      "agentSaw": [
+        "ok"
+      ],
+      "sends": [
+        4
+      ],
+      "dedup": [
+        false
+      ]
+    },
+    {
+      "retries": 6,
+      "i": 3,
+      "effects": 1,
+      "outcome": "exactly once, success on first result",
+      "ms": 1890,
+      "agentSaw": [
+        "ok"
+      ],
+      "sends": [
+        4
+      ],
+      "dedup": [
+        false
+      ]
+    },
+    {
+      "retries": 6,
+      "i": 4,
+      "effects": 1,
+      "outcome": "exactly once, success on first result",
+      "ms": 1883,
+      "agentSaw": [
+        "ok"
+      ],
+      "sends": [
+        4
+      ],
+      "dedup": [
+        false
+      ]
+    }
+  ],
+  "x6Summary": {
+    "rpcRetries=0": {
+      "outcomes": {
+        "lost: never executed": 5
+      },
+      "p50_ms": 1101,
+      "example_agent_saw": [
+        "error: The tunnel executor is unreachable; outcome unknown. (Error: Network connection lost.)",
+        "error: The tunnel executor is unreachable; outcome unknown. (Error: Network connection lost.)"
+      ]
+    },
+    "rpcRetries=6": {
+      "outcomes": {
+        "exactly once, success on first result": 5
+      },
+      "p50_ms": 1897,
+      "example_agent_saw": [
+        "ok"
+      ]
+    }
+  }
+}

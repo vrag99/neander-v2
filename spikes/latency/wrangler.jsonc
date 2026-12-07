@@ -1,0 +1,17 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Latency spike only. Local runs use `wrangler dev`; hosted runs go through scripts/bench-hosted.sh (needs approval).
+  "name": "neander-latency-bench",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-27",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "durable_objects": {
+    "bindings": [
+      { "name": "CHATS", "class_name": "ChatDO" },
+      { "name": "EXECUTORS", "class_name": "ExecutorDO" }
+    ]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["ChatDO", "ExecutorDO"] }]
+  // BENCH_TOKEN: `--var BENCH_TOKEN:...` locally, `wrangler secret put BENCH_TOKEN` when hosted.
+}

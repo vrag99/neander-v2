@@ -1,0 +1,1220 @@
+{
+  "meta": {
+    "run": "2026-12-03T17-34-22-739Z",
+    "label": "local-t6E",
+    "hosted": false,
+    "base": "wrangler dev (local workerd)",
+    "n": 5,
+    "t6n": 10,
+    "node": "v26.8.1",
+    "os": "Darwin 27.0.0 arm64",
+    "cpu": "Apple M5",
+    "cores": 10,
+    "wrangler": "4.169.1",
+    "piDurable": "1.6.1",
+    "command": "/Users/garv/code/rewrite/neander-v2/spikes/latency/bench/bench.mjs --n 5 --t6-n 10 --only T6 --t6-scenarios E,E2 --label local-t6E"
+  },
+  "metrics": {},
+  "derived": {
+    "first_request_after_start_open_ms": 38
+  },
+  "t6": [
+    {
+      "scenario": "E_executordo_reset",
+      "policy": "fail",
+      "i": 0,
+      "effects": 2,
+      "outcome": "duplicated (2 effects)",
+      "ms": 1472,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "error: Executor error: Error: bench kick",
+        "ok"
+      ],
+      "sends": [
+        null,
+        1
+      ],
+      "dedup": [
+        false,
+        false
+      ],
+      "orphanResults": 1,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "disconnected",
+        "ready",
+        "exec-end",
+        "exec-start",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "E_executordo_reset",
+      "policy": "fail",
+      "i": 1,
+      "effects": 2,
+      "outcome": "duplicated (2 effects)",
+      "ms": 1468,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "error: Executor error: Error: bench kick",
+        "ok"
+      ],
+      "sends": [
+        null,
+        1
+      ],
+      "dedup": [
+        false,
+        false
+      ],
+      "orphanResults": 1,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "disconnected",
+        "ready",
+        "exec-end",
+        "exec-start",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "E_executordo_reset",
+      "policy": "fail",
+      "i": 2,
+      "effects": 2,
+      "outcome": "duplicated (2 effects)",
+      "ms": 1454,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "error: Executor error: Error: bench kick",
+        "ok"
+      ],
+      "sends": [
+        null,
+        1
+      ],
+      "dedup": [
+        false,
+        false
+      ],
+      "orphanResults": 1,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "disconnected",
+        "ready",
+        "exec-end",
+        "exec-start",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "E_executordo_reset",
+      "policy": "fail",
+      "i": 3,
+      "effects": 2,
+      "outcome": "duplicated (2 effects)",
+      "ms": 1441,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "error: Executor error: Error: bench kick",
+        "ok"
+      ],
+      "sends": [
+        null,
+        1
+      ],
+      "dedup": [
+        false,
+        false
+      ],
+      "orphanResults": 1,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "disconnected",
+        "ready",
+        "exec-end",
+        "exec-start",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "E_executordo_reset",
+      "policy": "fail",
+      "i": 4,
+      "effects": 2,
+      "outcome": "duplicated (2 effects)",
+      "ms": 1473,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "error: Executor error: Error: bench kick",
+        "ok"
+      ],
+      "sends": [
+        null,
+        1
+      ],
+      "dedup": [
+        false,
+        false
+      ],
+      "orphanResults": 1,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "disconnected",
+        "ready",
+        "exec-end",
+        "exec-start",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "E_executordo_reset",
+      "policy": "fail",
+      "i": 5,
+      "effects": 2,
+      "outcome": "duplicated (2 effects)",
+      "ms": 2121,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "error: Executor error: Error: bench kick",
+        "ok"
+      ],
+      "sends": [
+        null,
+        1
+      ],
+      "dedup": [
+        false,
+        false
+      ],
+      "orphanResults": 1,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "disconnected",
+        "ready",
+        "exec-end",
+        "exec-start",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "E_executordo_reset",
+      "policy": "fail",
+      "i": 6,
+      "effects": 2,
+      "outcome": "duplicated (2 effects)",
+      "ms": 1549,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "error: Executor error: Error: bench kick",
+        "ok"
+      ],
+      "sends": [
+        null,
+        1
+      ],
+      "dedup": [
+        false,
+        false
+      ],
+      "orphanResults": 1,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "disconnected",
+        "ready",
+        "exec-end",
+        "exec-start",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "E_executordo_reset",
+      "policy": "fail",
+      "i": 7,
+      "effects": 2,
+      "outcome": "duplicated (2 effects)",
+      "ms": 1471,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "error: Executor error: Error: bench kick",
+        "ok"
+      ],
+      "sends": [
+        null,
+        1
+      ],
+      "dedup": [
+        false,
+        false
+      ],
+      "orphanResults": 1,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "disconnected",
+        "ready",
+        "exec-end",
+        "exec-start",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "E_executordo_reset",
+      "policy": "fail",
+      "i": 8,
+      "effects": 2,
+      "outcome": "duplicated (2 effects)",
+      "ms": 1468,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "error: Executor error: Error: bench kick",
+        "ok"
+      ],
+      "sends": [
+        null,
+        1
+      ],
+      "dedup": [
+        false,
+        false
+      ],
+      "orphanResults": 1,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "disconnected",
+        "ready",
+        "exec-end",
+        "exec-start",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "E_executordo_reset",
+      "policy": "fail",
+      "i": 9,
+      "effects": 2,
+      "outcome": "duplicated (2 effects)",
+      "ms": 1448,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "error: Executor error: Error: bench kick",
+        "ok"
+      ],
+      "sends": [
+        null,
+        1
+      ],
+      "dedup": [
+        false,
+        false
+      ],
+      "orphanResults": 1,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "disconnected",
+        "ready",
+        "exec-end",
+        "exec-start",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "E_executordo_reset",
+      "policy": "redeliver",
+      "i": 0,
+      "effects": 2,
+      "outcome": "duplicated (2 effects)",
+      "ms": 1451,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "error: Executor error: Error: bench kick",
+        "ok"
+      ],
+      "sends": [
+        null,
+        1
+      ],
+      "dedup": [
+        false,
+        false
+      ],
+      "orphanResults": 1,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "disconnected",
+        "ready",
+        "exec-end",
+        "exec-start",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "E_executordo_reset",
+      "policy": "redeliver",
+      "i": 1,
+      "effects": 2,
+      "outcome": "duplicated (2 effects)",
+      "ms": 1454,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "error: Executor error: Error: bench kick",
+        "ok"
+      ],
+      "sends": [
+        null,
+        1
+      ],
+      "dedup": [
+        false,
+        false
+      ],
+      "orphanResults": 1,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "disconnected",
+        "ready",
+        "exec-end",
+        "exec-start",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "E_executordo_reset",
+      "policy": "redeliver",
+      "i": 2,
+      "effects": 2,
+      "outcome": "duplicated (2 effects)",
+      "ms": 1454,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "error: Executor error: Error: bench kick",
+        "ok"
+      ],
+      "sends": [
+        null,
+        1
+      ],
+      "dedup": [
+        false,
+        false
+      ],
+      "orphanResults": 1,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "disconnected",
+        "ready",
+        "exec-end",
+        "exec-start",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "E_executordo_reset",
+      "policy": "redeliver",
+      "i": 3,
+      "effects": 2,
+      "outcome": "duplicated (2 effects)",
+      "ms": 1468,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "error: Executor error: Error: bench kick",
+        "ok"
+      ],
+      "sends": [
+        null,
+        1
+      ],
+      "dedup": [
+        false,
+        false
+      ],
+      "orphanResults": 1,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "disconnected",
+        "ready",
+        "exec-end",
+        "exec-start",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "E_executordo_reset",
+      "policy": "redeliver",
+      "i": 4,
+      "effects": 2,
+      "outcome": "duplicated (2 effects)",
+      "ms": 1457,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "error: Executor error: Error: bench kick",
+        "ok"
+      ],
+      "sends": [
+        null,
+        1
+      ],
+      "dedup": [
+        false,
+        false
+      ],
+      "orphanResults": 1,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "disconnected",
+        "ready",
+        "exec-end",
+        "exec-start",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "E_executordo_reset",
+      "policy": "redeliver",
+      "i": 5,
+      "effects": 2,
+      "outcome": "duplicated (2 effects)",
+      "ms": 1533,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "error: Executor error: Error: bench kick",
+        "ok"
+      ],
+      "sends": [
+        null,
+        1
+      ],
+      "dedup": [
+        false,
+        false
+      ],
+      "orphanResults": 1,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "disconnected",
+        "ready",
+        "exec-end",
+        "exec-start",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "E_executordo_reset",
+      "policy": "redeliver",
+      "i": 6,
+      "effects": 2,
+      "outcome": "duplicated (2 effects)",
+      "ms": 1459,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "error: Executor error: Error: bench kick",
+        "ok"
+      ],
+      "sends": [
+        null,
+        1
+      ],
+      "dedup": [
+        false,
+        false
+      ],
+      "orphanResults": 1,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "disconnected",
+        "ready",
+        "exec-end",
+        "exec-start",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "E_executordo_reset",
+      "policy": "redeliver",
+      "i": 7,
+      "effects": 2,
+      "outcome": "duplicated (2 effects)",
+      "ms": 1507,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "error: Executor error: Error: bench kick",
+        "ok"
+      ],
+      "sends": [
+        null,
+        1
+      ],
+      "dedup": [
+        false,
+        false
+      ],
+      "orphanResults": 1,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "disconnected",
+        "ready",
+        "exec-end",
+        "exec-start",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "E_executordo_reset",
+      "policy": "redeliver",
+      "i": 8,
+      "effects": 2,
+      "outcome": "duplicated (2 effects)",
+      "ms": 1477,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "error: Executor error: Error: bench kick",
+        "ok"
+      ],
+      "sends": [
+        null,
+        1
+      ],
+      "dedup": [
+        false,
+        false
+      ],
+      "orphanResults": 1,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "disconnected",
+        "ready",
+        "exec-end",
+        "exec-start",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "E_executordo_reset",
+      "policy": "redeliver",
+      "i": 9,
+      "effects": 2,
+      "outcome": "duplicated (2 effects)",
+      "ms": 1479,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "error: Executor error: Error: bench kick",
+        "ok"
+      ],
+      "sends": [
+        null,
+        1
+      ],
+      "dedup": [
+        false,
+        false
+      ],
+      "orphanResults": 1,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "disconnected",
+        "ready",
+        "exec-end",
+        "exec-start",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "E2_executordo_reset_rpc_retry",
+      "policy": "fail",
+      "i": 0,
+      "effects": 1,
+      "outcome": "exactly once, success on first result",
+      "ms": 458,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "ok"
+      ],
+      "sends": [
+        1
+      ],
+      "dedup": [
+        false
+      ],
+      "orphanResults": 0,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "disconnected",
+        "ready",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "E2_executordo_reset_rpc_retry",
+      "policy": "fail",
+      "i": 1,
+      "effects": 1,
+      "outcome": "exactly once, success on first result",
+      "ms": 432,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "ok"
+      ],
+      "sends": [
+        1
+      ],
+      "dedup": [
+        false
+      ],
+      "orphanResults": 0,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "disconnected",
+        "ready",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "E2_executordo_reset_rpc_retry",
+      "policy": "fail",
+      "i": 2,
+      "effects": 1,
+      "outcome": "exactly once, success on first result",
+      "ms": 431,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "ok"
+      ],
+      "sends": [
+        1
+      ],
+      "dedup": [
+        false
+      ],
+      "orphanResults": 0,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "disconnected",
+        "ready",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "E2_executordo_reset_rpc_retry",
+      "policy": "fail",
+      "i": 3,
+      "effects": 1,
+      "outcome": "exactly once, success on first result",
+      "ms": 432,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "ok"
+      ],
+      "sends": [
+        1
+      ],
+      "dedup": [
+        false
+      ],
+      "orphanResults": 0,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "disconnected",
+        "ready",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "E2_executordo_reset_rpc_retry",
+      "policy": "fail",
+      "i": 4,
+      "effects": 1,
+      "outcome": "exactly once, success on first result",
+      "ms": 441,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "ok"
+      ],
+      "sends": [
+        1
+      ],
+      "dedup": [
+        false
+      ],
+      "orphanResults": 0,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "disconnected",
+        "ready",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "E2_executordo_reset_rpc_retry",
+      "policy": "fail",
+      "i": 5,
+      "effects": 1,
+      "outcome": "exactly once, success on first result",
+      "ms": 443,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "ok"
+      ],
+      "sends": [
+        1
+      ],
+      "dedup": [
+        false
+      ],
+      "orphanResults": 0,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "disconnected",
+        "ready",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "E2_executordo_reset_rpc_retry",
+      "policy": "fail",
+      "i": 6,
+      "effects": 1,
+      "outcome": "exactly once, success on first result",
+      "ms": 448,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "ok"
+      ],
+      "sends": [
+        1
+      ],
+      "dedup": [
+        false
+      ],
+      "orphanResults": 0,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "disconnected",
+        "ready",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "E2_executordo_reset_rpc_retry",
+      "policy": "fail",
+      "i": 7,
+      "effects": 1,
+      "outcome": "exactly once, success on first result",
+      "ms": 446,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "ok"
+      ],
+      "sends": [
+        1
+      ],
+      "dedup": [
+        false
+      ],
+      "orphanResults": 0,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "disconnected",
+        "ready",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "E2_executordo_reset_rpc_retry",
+      "policy": "fail",
+      "i": 8,
+      "effects": 1,
+      "outcome": "exactly once, success on first result",
+      "ms": 436,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "ok"
+      ],
+      "sends": [
+        1
+      ],
+      "dedup": [
+        false
+      ],
+      "orphanResults": 0,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "disconnected",
+        "ready",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "E2_executordo_reset_rpc_retry",
+      "policy": "fail",
+      "i": 9,
+      "effects": 1,
+      "outcome": "exactly once, success on first result",
+      "ms": 432,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "ok"
+      ],
+      "sends": [
+        1
+      ],
+      "dedup": [
+        false
+      ],
+      "orphanResults": 0,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "disconnected",
+        "ready",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "E2_executordo_reset_rpc_retry",
+      "policy": "redeliver",
+      "i": 0,
+      "effects": 1,
+      "outcome": "exactly once, success on first result",
+      "ms": 435,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "ok"
+      ],
+      "sends": [
+        1
+      ],
+      "dedup": [
+        false
+      ],
+      "orphanResults": 0,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "disconnected",
+        "ready",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "E2_executordo_reset_rpc_retry",
+      "policy": "redeliver",
+      "i": 1,
+      "effects": 1,
+      "outcome": "exactly once, success on first result",
+      "ms": 429,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "ok"
+      ],
+      "sends": [
+        1
+      ],
+      "dedup": [
+        false
+      ],
+      "orphanResults": 0,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "disconnected",
+        "ready",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "E2_executordo_reset_rpc_retry",
+      "policy": "redeliver",
+      "i": 2,
+      "effects": 1,
+      "outcome": "exactly once, success on first result",
+      "ms": 441,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "ok"
+      ],
+      "sends": [
+        1
+      ],
+      "dedup": [
+        false
+      ],
+      "orphanResults": 0,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "disconnected",
+        "ready",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "E2_executordo_reset_rpc_retry",
+      "policy": "redeliver",
+      "i": 3,
+      "effects": 1,
+      "outcome": "exactly once, success on first result",
+      "ms": 471,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "ok"
+      ],
+      "sends": [
+        1
+      ],
+      "dedup": [
+        false
+      ],
+      "orphanResults": 0,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "disconnected",
+        "ready",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "E2_executordo_reset_rpc_retry",
+      "policy": "redeliver",
+      "i": 4,
+      "effects": 1,
+      "outcome": "exactly once, success on first result",
+      "ms": 429,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "ok"
+      ],
+      "sends": [
+        1
+      ],
+      "dedup": [
+        false
+      ],
+      "orphanResults": 0,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "disconnected",
+        "ready",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "E2_executordo_reset_rpc_retry",
+      "policy": "redeliver",
+      "i": 5,
+      "effects": 1,
+      "outcome": "exactly once, success on first result",
+      "ms": 486,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "ok"
+      ],
+      "sends": [
+        1
+      ],
+      "dedup": [
+        false
+      ],
+      "orphanResults": 0,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "disconnected",
+        "ready",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "E2_executordo_reset_rpc_retry",
+      "policy": "redeliver",
+      "i": 6,
+      "effects": 1,
+      "outcome": "exactly once, success on first result",
+      "ms": 458,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "ok"
+      ],
+      "sends": [
+        1
+      ],
+      "dedup": [
+        false
+      ],
+      "orphanResults": 0,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "disconnected",
+        "ready",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "E2_executordo_reset_rpc_retry",
+      "policy": "redeliver",
+      "i": 7,
+      "effects": 1,
+      "outcome": "exactly once, success on first result",
+      "ms": 440,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "ok"
+      ],
+      "sends": [
+        1
+      ],
+      "dedup": [
+        false
+      ],
+      "orphanResults": 0,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "disconnected",
+        "ready",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "E2_executordo_reset_rpc_retry",
+      "policy": "redeliver",
+      "i": 8,
+      "effects": 1,
+      "outcome": "exactly once, success on first result",
+      "ms": 450,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "ok"
+      ],
+      "sends": [
+        1
+      ],
+      "dedup": [
+        false
+      ],
+      "orphanResults": 0,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "disconnected",
+        "ready",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "E2_executordo_reset_rpc_retry",
+      "policy": "redeliver",
+      "i": 9,
+      "effects": 1,
+      "outcome": "exactly once, success on first result",
+      "ms": 445,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "ok"
+      ],
+      "sends": [
+        1
+      ],
+      "dedup": [
+        false
+      ],
+      "orphanResults": 0,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "disconnected",
+        "ready",
+        "exec-end"
+      ]
+    }
+  ],
+  "t6Summary": {
+    "E_executordo_reset/fail": {
+      "outcomes": {
+        "duplicated (2 effects)": 10
+      },
+      "p50_ms": 1471,
+      "max_ms": 2121,
+      "example_agent_saw": [
+        "error: Executor error: Error: bench kick",
+        "ok"
+      ],
+      "orphan_results": 10,
+      "joined_pending": 0,
+      "dedup_hits": 0
+    },
+    "E_executordo_reset/redeliver": {
+      "outcomes": {
+        "duplicated (2 effects)": 10
+      },
+      "p50_ms": 1468,
+      "max_ms": 1533,
+      "example_agent_saw": [
+        "error: Executor error: Error: bench kick",
+        "ok"
+      ],
+      "orphan_results": 10,
+      "joined_pending": 0,
+      "dedup_hits": 0
+    },
+    "E2_executordo_reset_rpc_retry/fail": {
+      "outcomes": {
+        "exactly once, success on first result": 10
+      },
+      "p50_ms": 441,
+      "max_ms": 458,
+      "example_agent_saw": [
+        "ok"
+      ],
+      "orphan_results": 0,
+      "joined_pending": 0,
+      "dedup_hits": 0
+    },
+    "E2_executordo_reset_rpc_retry/redeliver": {
+      "outcomes": {
+        "exactly once, success on first result": 10
+      },
+      "p50_ms": 445,
+      "max_ms": 486,
+      "example_agent_saw": [
+        "ok"
+      ],
+      "orphan_results": 0,
+      "joined_pending": 0,
+      "dedup_hits": 0
+    }
+  },
+  "t7": []
+}

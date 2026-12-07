@@ -1,0 +1,3372 @@
+{
+  "meta": {
+    "run": "2026-12-03T16-49-15-327Z",
+    "label": "local",
+    "hosted": false,
+    "base": "wrangler dev (local workerd)",
+    "n": 30,
+    "t6n": 10,
+    "node": "v26.8.1",
+    "os": "Darwin 27.0.0 arm64",
+    "cpu": "Apple M5",
+    "cores": 10,
+    "wrangler": "4.169.1",
+    "piDurable": "1.6.1",
+    "command": "/Users/garv/code/rewrite/neander-v2/spikes/latency/bench/bench.mjs --n 30 --t6-n 10 --t7-idle 5,9,11,30 --t7-n 3 --label local"
+  },
+  "metrics": {
+    "T1.worker_only": {
+      "desc": "Worker /ping, no DO (baseline)",
+      "n": 30,
+      "p50": 2.67,
+      "p95": 3.9,
+      "max": 4.03,
+      "min": 1.34,
+      "mean": 2.76
+    },
+    "T1.chatdo_cold_ttfb": {
+      "desc": "New ChatDO id, trivial fetch, to first byte",
+      "n": 30,
+      "p50": 4.67,
+      "p95": 7.7,
+      "max": 16.99,
+      "min": 2.84,
+      "mean": 5.23
+    },
+    "T1.chatdo_warm_ttfb": {
+      "desc": "Same ChatDO, trivial fetch",
+      "n": 30,
+      "p50": 3.24,
+      "p95": 8.93,
+      "max": 11.81,
+      "min": 2.18,
+      "mean": 4.19
+    },
+    "T1.chatdo_cold_open_harness": {
+      "desc": "New ChatDO id + Harness.open + root(), to first byte",
+      "n": 30,
+      "p50": 8.21,
+      "p95": 12.99,
+      "max": 21.2,
+      "min": 6.76,
+      "mean": 8.95
+    },
+    "T2.cold.ttfb": {
+      "desc": "New chat: request to first response byte",
+      "n": 30,
+      "p50": 11.14,
+      "p95": 15.04,
+      "max": 22.66,
+      "min": 8.86,
+      "mean": 11.63
+    },
+    "T2.cold.first_agent_event": {
+      "desc": "New chat: to first agent event (pi.live.generation)",
+      "n": 30,
+      "p50": 12.38,
+      "p95": 16.73,
+      "max": 23.78,
+      "min": 10.07,
+      "mean": 12.94
+    },
+    "T2.cold.turn_complete": {
+      "desc": "New chat: to submission settled (answer committed)",
+      "n": 30,
+      "p50": 13.9,
+      "p95": 18.45,
+      "max": 25.31,
+      "min": 11.35,
+      "mean": 14.42
+    },
+    "T2.warm.first_agent_event": {
+      "desc": "Existing chat: to first agent event",
+      "n": 30,
+      "p50": 7.88,
+      "p95": 11.84,
+      "max": 12.64,
+      "min": 6.26,
+      "mean": 8.58
+    },
+    "T2.warm.turn_complete": {
+      "desc": "Existing chat: to turn complete",
+      "n": 30,
+      "p50": 8.69,
+      "p95": 13.08,
+      "max": 13.74,
+      "min": 6.99,
+      "mean": 9.65
+    },
+    "T3.direct.client_rtt": {
+      "desc": "Bench -> Worker -> ExecutorDO -> WS -> daemon -> back",
+      "n": 100,
+      "p50": 4.74,
+      "p95": 7.09,
+      "max": 27.86,
+      "min": 2.56,
+      "mean": 5.21
+    },
+    "T3.direct.worker_rpc": {
+      "desc": "Worker-measured ExecutorDO.call() (DO clock, ms granularity)",
+      "n": 100,
+      "p50": 1,
+      "p95": 2,
+      "max": 3,
+      "min": 0,
+      "mean": 0.89
+    },
+    "T3.direct.daemon_exec": {
+      "desc": "Daemon read_file execution",
+      "n": 100,
+      "p50": 0.13,
+      "p95": 0.34,
+      "max": 0.97,
+      "min": 0.04,
+      "mean": 0.16
+    },
+    "T3.pi.turn_0_tools": {
+      "desc": "Warm chat turn, no tools (same chat as below)",
+      "n": 30,
+      "p50": 9.37,
+      "p95": 12.24,
+      "max": 13.45,
+      "min": 5.76,
+      "mean": 9.44
+    },
+    "T3.pi.turn_1_tool": {
+      "desc": "Warm chat turn, 1 read_file",
+      "n": 30,
+      "p50": 15.75,
+      "p95": 23.04,
+      "max": 25.04,
+      "min": 12.65,
+      "mean": 16.73
+    },
+    "T3.pi.turn_10_tools": {
+      "desc": "Warm chat turn, 10 sequential read_file",
+      "n": 30,
+      "p50": 80.58,
+      "p95": 153.36,
+      "max": 206.17,
+      "min": 69.31,
+      "mean": 93.96
+    },
+    "T3.pi.executor_call_in_chatdo": {
+      "desc": "ChatDO-observed Executor.call() (DO clock, ms granularity)",
+      "n": 300,
+      "p50": 2,
+      "p95": 4,
+      "max": 15,
+      "min": 1,
+      "mean": 2.43
+    },
+    "T3.pi.tool_to_tool_interval": {
+      "desc": "DO-clock gap between consecutive tool completions (ms granularity)",
+      "n": 270,
+      "p50": 6,
+      "p95": 13,
+      "max": 36,
+      "min": 4,
+      "mean": 7.29
+    },
+    "T4.spawn_to_ready": {
+      "desc": "spawn() to daemon ready (bench clock)",
+      "n": 30,
+      "p50": 40.46,
+      "p95": 55.55,
+      "max": 65.5,
+      "min": 37.42,
+      "mean": 42.43
+    },
+    "T4.breakdown.spawn_to_node_origin": {
+      "desc": "spawn() to Node's performance.timeOrigin",
+      "n": 30,
+      "p50": 12.48,
+      "p95": 19.47,
+      "max": 36.85,
+      "min": 10.98,
+      "mean": 13.28
+    },
+    "T4.breakdown.node_boot_and_imports": {
+      "desc": "Node time origin to daemon module body",
+      "n": 30,
+      "p50": 21.36,
+      "p95": 28.11,
+      "max": 29.93,
+      "min": 19.84,
+      "mean": 22.36
+    },
+    "T4.breakdown.ws_handshake": {
+      "desc": "WebSocket connect: TCP + upgrade via Worker auth + ExecutorDO",
+      "n": 30,
+      "p50": 5.02,
+      "p95": 8.2,
+      "max": 8.22,
+      "min": 4.28,
+      "mean": 5.29
+    },
+    "T4.breakdown.hello_to_ready": {
+      "desc": "hello -> ready round trip",
+      "n": 30,
+      "p50": 1.36,
+      "p95": 2.08,
+      "max": 2.63,
+      "min": 1.22,
+      "mean": 1.47
+    },
+    "T5a.socket_drop.to_reconnected": {
+      "desc": "Abrupt socket kill -> daemon ready again",
+      "n": 30,
+      "p50": 9.39,
+      "p95": 18.03,
+      "max": 26.57,
+      "min": 4.8,
+      "mean": 10.34
+    },
+    "T5a.socket_drop.to_tool_ok_redeliver": {
+      "desc": "Abrupt socket kill -> queued call succeeds (redeliver)",
+      "n": 30,
+      "p50": 13.09,
+      "p95": 25.75,
+      "max": 29.18,
+      "min": 7.01,
+      "mean": 14.69
+    },
+    "T5a.socket_drop.to_tool_ok_fail_polling": {
+      "desc": "Abrupt socket kill -> first OK when polling every 5 ms (fail)",
+      "n": 30,
+      "p50": 26.19,
+      "p95": 34.04,
+      "max": 35.72,
+      "min": 16.08,
+      "mean": 26.01
+    },
+    "T5a.socket_drop.failed_calls_before_ok": {
+      "desc": "Calls that failed 'offline' during that gap (count)",
+      "n": 30,
+      "p50": 1,
+      "p95": 1,
+      "max": 1,
+      "min": 1,
+      "mean": 1
+    },
+    "T5b.process_kill.to_ready": {
+      "desc": "SIGKILL daemon -> restarted daemon ready",
+      "n": 20,
+      "p50": 45.68,
+      "p95": 62.21,
+      "max": 75.61,
+      "min": 40.52,
+      "mean": 49
+    },
+    "T5b.process_kill.to_tool_ok": {
+      "desc": "SIGKILL daemon -> queued call succeeds",
+      "n": 20,
+      "p50": 49.34,
+      "p95": 65.83,
+      "max": 79.01,
+      "min": 42.46,
+      "mean": 51.86
+    },
+    "T5c.executor_do_reset.to_ready": {
+      "desc": "ExecutorDO ctx.abort() -> daemon ready again",
+      "n": 20,
+      "p50": 13.54,
+      "p95": 23.71,
+      "max": 25.22,
+      "min": 8.55,
+      "mean": 14.6
+    },
+    "T5c.executor_do_reset.to_tool_ok": {
+      "desc": "ExecutorDO ctx.abort() -> queued call succeeds",
+      "n": 20,
+      "p50": 17.8,
+      "p95": 28.54,
+      "max": 28.92,
+      "min": 10.58,
+      "mean": 18.21
+    },
+    "T5d.half_open.to_ready": {
+      "desc": "Blackholed connection -> daemon ready (heartbeat 1s/1s)",
+      "n": 10,
+      "p50": 1808.35,
+      "p95": 2019.72,
+      "max": 2019.72,
+      "min": 1796.55,
+      "mean": 1829.45
+    },
+    "T5d.half_open.to_tool_ok": {
+      "desc": "Blackholed connection -> queued call succeeds",
+      "n": 10,
+      "p50": 1814.15,
+      "p95": 2023.59,
+      "max": 2023.59,
+      "min": 1799.75,
+      "mean": 1834.87
+    },
+    "T7.warm.ws_probe_rtt": {
+      "desc": "Daemon -> ExecutorDO -> daemon, DO in memory",
+      "n": 30,
+      "p50": 0.35,
+      "p95": 0.68,
+      "max": 0.84,
+      "min": 0.27,
+      "mean": 0.41
+    },
+    "T7.warm.rpc_call_rtt": {
+      "desc": "Bench -> Worker -> ExecutorDO.call -> daemon -> back",
+      "n": 30,
+      "p50": 5.13,
+      "p95": 7.74,
+      "max": 8.24,
+      "min": 3.12,
+      "mean": 5.61
+    }
+  },
+  "derived": {
+    "first_request_after_start_open_ms": 49,
+    "per_tool_call_ms_from_1": 6.38,
+    "per_tool_call_ms_from_10": 7.12
+  },
+  "t6": [
+    {
+      "scenario": "A_socket_drop",
+      "policy": "fail",
+      "i": 0,
+      "effects": 2,
+      "outcome": "duplicated (2 effects)",
+      "ms": 1459,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "error: The executor disconnected while the tool was running. Its outcome is unknown.",
+        "ok"
+      ],
+      "sends": [
+        1,
+        1
+      ],
+      "dedup": [
+        false,
+        false
+      ],
+      "orphanResults": 1,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "disconnected",
+        "ready",
+        "exec-end",
+        "exec-start",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "A_socket_drop",
+      "policy": "fail",
+      "i": 1,
+      "effects": 2,
+      "outcome": "duplicated (2 effects)",
+      "ms": 1467,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "error: The executor disconnected while the tool was running. Its outcome is unknown.",
+        "ok"
+      ],
+      "sends": [
+        1,
+        1
+      ],
+      "dedup": [
+        false,
+        false
+      ],
+      "orphanResults": 1,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "disconnected",
+        "ready",
+        "exec-end",
+        "exec-start",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "A_socket_drop",
+      "policy": "fail",
+      "i": 2,
+      "effects": 2,
+      "outcome": "duplicated (2 effects)",
+      "ms": 1540,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "error: The executor disconnected while the tool was running. Its outcome is unknown.",
+        "ok"
+      ],
+      "sends": [
+        1,
+        1
+      ],
+      "dedup": [
+        false,
+        false
+      ],
+      "orphanResults": 1,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "disconnected",
+        "ready",
+        "exec-end",
+        "exec-start",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "A_socket_drop",
+      "policy": "fail",
+      "i": 3,
+      "effects": 2,
+      "outcome": "duplicated (2 effects)",
+      "ms": 1497,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "error: The executor disconnected while the tool was running. Its outcome is unknown.",
+        "ok"
+      ],
+      "sends": [
+        1,
+        1
+      ],
+      "dedup": [
+        false,
+        false
+      ],
+      "orphanResults": 1,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "disconnected",
+        "ready",
+        "exec-end",
+        "exec-start",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "A_socket_drop",
+      "policy": "fail",
+      "i": 4,
+      "effects": 2,
+      "outcome": "duplicated (2 effects)",
+      "ms": 1472,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "error: The executor disconnected while the tool was running. Its outcome is unknown.",
+        "ok"
+      ],
+      "sends": [
+        1,
+        1
+      ],
+      "dedup": [
+        false,
+        false
+      ],
+      "orphanResults": 1,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "disconnected",
+        "ready",
+        "exec-end",
+        "exec-start",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "A_socket_drop",
+      "policy": "fail",
+      "i": 5,
+      "effects": 2,
+      "outcome": "duplicated (2 effects)",
+      "ms": 1471,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "error: The executor disconnected while the tool was running. Its outcome is unknown.",
+        "ok"
+      ],
+      "sends": [
+        1,
+        1
+      ],
+      "dedup": [
+        false,
+        false
+      ],
+      "orphanResults": 1,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "disconnected",
+        "ready",
+        "exec-end",
+        "exec-start",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "A_socket_drop",
+      "policy": "fail",
+      "i": 6,
+      "effects": 2,
+      "outcome": "duplicated (2 effects)",
+      "ms": 1517,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "error: The executor disconnected while the tool was running. Its outcome is unknown.",
+        "ok"
+      ],
+      "sends": [
+        1,
+        1
+      ],
+      "dedup": [
+        false,
+        false
+      ],
+      "orphanResults": 1,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "disconnected",
+        "ready",
+        "exec-end",
+        "exec-start",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "A_socket_drop",
+      "policy": "fail",
+      "i": 7,
+      "effects": 2,
+      "outcome": "duplicated (2 effects)",
+      "ms": 1464,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "error: The executor disconnected while the tool was running. Its outcome is unknown.",
+        "ok"
+      ],
+      "sends": [
+        1,
+        1
+      ],
+      "dedup": [
+        false,
+        false
+      ],
+      "orphanResults": 1,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "disconnected",
+        "ready",
+        "exec-end",
+        "exec-start",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "A_socket_drop",
+      "policy": "fail",
+      "i": 8,
+      "effects": 2,
+      "outcome": "duplicated (2 effects)",
+      "ms": 1478,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "error: The executor disconnected while the tool was running. Its outcome is unknown.",
+        "ok"
+      ],
+      "sends": [
+        1,
+        1
+      ],
+      "dedup": [
+        false,
+        false
+      ],
+      "orphanResults": 1,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "disconnected",
+        "ready",
+        "exec-end",
+        "exec-start",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "A_socket_drop",
+      "policy": "fail",
+      "i": 9,
+      "effects": 2,
+      "outcome": "duplicated (2 effects)",
+      "ms": 1458,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "error: The executor disconnected while the tool was running. Its outcome is unknown.",
+        "ok"
+      ],
+      "sends": [
+        1,
+        1
+      ],
+      "dedup": [
+        false,
+        false
+      ],
+      "orphanResults": 1,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "disconnected",
+        "ready",
+        "exec-end",
+        "exec-start",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "A_socket_drop",
+      "policy": "redeliver",
+      "i": 0,
+      "effects": 1,
+      "outcome": "exactly once, success on first result",
+      "ms": 468,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "ok"
+      ],
+      "sends": [
+        2
+      ],
+      "dedup": [
+        false
+      ],
+      "orphanResults": 0,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "disconnected",
+        "ready",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "A_socket_drop",
+      "policy": "redeliver",
+      "i": 1,
+      "effects": 1,
+      "outcome": "exactly once, success on first result",
+      "ms": 444,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "ok"
+      ],
+      "sends": [
+        2
+      ],
+      "dedup": [
+        false
+      ],
+      "orphanResults": 0,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "disconnected",
+        "ready",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "A_socket_drop",
+      "policy": "redeliver",
+      "i": 2,
+      "effects": 1,
+      "outcome": "exactly once, success on first result",
+      "ms": 464,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "ok"
+      ],
+      "sends": [
+        2
+      ],
+      "dedup": [
+        false
+      ],
+      "orphanResults": 0,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "disconnected",
+        "ready",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "A_socket_drop",
+      "policy": "redeliver",
+      "i": 3,
+      "effects": 1,
+      "outcome": "exactly once, success on first result",
+      "ms": 441,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "ok"
+      ],
+      "sends": [
+        2
+      ],
+      "dedup": [
+        false
+      ],
+      "orphanResults": 0,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "disconnected",
+        "ready",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "A_socket_drop",
+      "policy": "redeliver",
+      "i": 4,
+      "effects": 1,
+      "outcome": "exactly once, success on first result",
+      "ms": 441,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "ok"
+      ],
+      "sends": [
+        2
+      ],
+      "dedup": [
+        false
+      ],
+      "orphanResults": 0,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "disconnected",
+        "ready",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "A_socket_drop",
+      "policy": "redeliver",
+      "i": 5,
+      "effects": 1,
+      "outcome": "exactly once, success on first result",
+      "ms": 445,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "ok"
+      ],
+      "sends": [
+        2
+      ],
+      "dedup": [
+        false
+      ],
+      "orphanResults": 0,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "disconnected",
+        "ready",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "A_socket_drop",
+      "policy": "redeliver",
+      "i": 6,
+      "effects": 1,
+      "outcome": "exactly once, success on first result",
+      "ms": 460,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "ok"
+      ],
+      "sends": [
+        2
+      ],
+      "dedup": [
+        false
+      ],
+      "orphanResults": 0,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "disconnected",
+        "ready",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "A_socket_drop",
+      "policy": "redeliver",
+      "i": 7,
+      "effects": 1,
+      "outcome": "exactly once, success on first result",
+      "ms": 455,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "ok"
+      ],
+      "sends": [
+        2
+      ],
+      "dedup": [
+        false
+      ],
+      "orphanResults": 0,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "disconnected",
+        "ready",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "A_socket_drop",
+      "policy": "redeliver",
+      "i": 8,
+      "effects": 1,
+      "outcome": "exactly once, success on first result",
+      "ms": 447,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "ok"
+      ],
+      "sends": [
+        2
+      ],
+      "dedup": [
+        false
+      ],
+      "orphanResults": 0,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "disconnected",
+        "ready",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "A_socket_drop",
+      "policy": "redeliver",
+      "i": 9,
+      "effects": 1,
+      "outcome": "exactly once, success on first result",
+      "ms": 439,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "ok"
+      ],
+      "sends": [
+        2
+      ],
+      "dedup": [
+        false
+      ],
+      "orphanResults": 0,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "disconnected",
+        "ready",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "B_kill_before_effect",
+      "policy": "fail",
+      "i": 0,
+      "effects": 1,
+      "outcome": "exactly once, after an error result + model retry",
+      "ms": 1479,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "error: The executor disconnected while the tool was running. Its outcome is unknown.",
+        "ok"
+      ],
+      "sends": [
+        1,
+        1
+      ],
+      "dedup": [
+        false,
+        false
+      ],
+      "orphanResults": 0,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "exited",
+        "ready",
+        "exec-start",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "B_kill_before_effect",
+      "policy": "fail",
+      "i": 1,
+      "effects": 1,
+      "outcome": "exactly once, after an error result + model retry",
+      "ms": 1464,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "error: The executor disconnected while the tool was running. Its outcome is unknown.",
+        "ok"
+      ],
+      "sends": [
+        1,
+        1
+      ],
+      "dedup": [
+        false,
+        false
+      ],
+      "orphanResults": 0,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "exited",
+        "ready",
+        "exec-start",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "B_kill_before_effect",
+      "policy": "fail",
+      "i": 2,
+      "effects": 1,
+      "outcome": "exactly once, after an error result + model retry",
+      "ms": 1494,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "error: The executor disconnected while the tool was running. Its outcome is unknown.",
+        "ok"
+      ],
+      "sends": [
+        1,
+        1
+      ],
+      "dedup": [
+        false,
+        false
+      ],
+      "orphanResults": 0,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "exited",
+        "ready",
+        "exec-start",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "B_kill_before_effect",
+      "policy": "fail",
+      "i": 3,
+      "effects": 1,
+      "outcome": "exactly once, after an error result + model retry",
+      "ms": 1472,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "error: The executor disconnected while the tool was running. Its outcome is unknown.",
+        "ok"
+      ],
+      "sends": [
+        1,
+        1
+      ],
+      "dedup": [
+        false,
+        false
+      ],
+      "orphanResults": 0,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "exited",
+        "ready",
+        "exec-start",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "B_kill_before_effect",
+      "policy": "fail",
+      "i": 4,
+      "effects": 1,
+      "outcome": "exactly once, after an error result + model retry",
+      "ms": 1534,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "error: The executor disconnected while the tool was running. Its outcome is unknown.",
+        "ok"
+      ],
+      "sends": [
+        1,
+        1
+      ],
+      "dedup": [
+        false,
+        false
+      ],
+      "orphanResults": 0,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "exited",
+        "ready",
+        "exec-start",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "B_kill_before_effect",
+      "policy": "fail",
+      "i": 5,
+      "effects": 1,
+      "outcome": "exactly once, after an error result + model retry",
+      "ms": 1473,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "error: The executor disconnected while the tool was running. Its outcome is unknown.",
+        "ok"
+      ],
+      "sends": [
+        1,
+        1
+      ],
+      "dedup": [
+        false,
+        false
+      ],
+      "orphanResults": 0,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "exited",
+        "ready",
+        "exec-start",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "B_kill_before_effect",
+      "policy": "fail",
+      "i": 6,
+      "effects": 1,
+      "outcome": "exactly once, after an error result + model retry",
+      "ms": 1504,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "error: The executor disconnected while the tool was running. Its outcome is unknown.",
+        "ok"
+      ],
+      "sends": [
+        1,
+        1
+      ],
+      "dedup": [
+        false,
+        false
+      ],
+      "orphanResults": 0,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "exited",
+        "ready",
+        "exec-start",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "B_kill_before_effect",
+      "policy": "fail",
+      "i": 7,
+      "effects": 1,
+      "outcome": "exactly once, after an error result + model retry",
+      "ms": 1496,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "error: The executor disconnected while the tool was running. Its outcome is unknown.",
+        "ok"
+      ],
+      "sends": [
+        1,
+        1
+      ],
+      "dedup": [
+        false,
+        false
+      ],
+      "orphanResults": 0,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "exited",
+        "ready",
+        "exec-start",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "B_kill_before_effect",
+      "policy": "fail",
+      "i": 8,
+      "effects": 1,
+      "outcome": "exactly once, after an error result + model retry",
+      "ms": 1478,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "error: The executor disconnected while the tool was running. Its outcome is unknown.",
+        "ok"
+      ],
+      "sends": [
+        1,
+        1
+      ],
+      "dedup": [
+        false,
+        false
+      ],
+      "orphanResults": 0,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "exited",
+        "ready",
+        "exec-start",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "B_kill_before_effect",
+      "policy": "fail",
+      "i": 9,
+      "effects": 1,
+      "outcome": "exactly once, after an error result + model retry",
+      "ms": 1484,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "error: The executor disconnected while the tool was running. Its outcome is unknown.",
+        "ok"
+      ],
+      "sends": [
+        1,
+        1
+      ],
+      "dedup": [
+        false,
+        false
+      ],
+      "orphanResults": 0,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "exited",
+        "ready",
+        "exec-start",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "B_kill_before_effect",
+      "policy": "redeliver",
+      "i": 0,
+      "effects": 1,
+      "outcome": "exactly once, success on first result",
+      "ms": 474,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "ok"
+      ],
+      "sends": [
+        2
+      ],
+      "dedup": [
+        false
+      ],
+      "orphanResults": 0,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "exited",
+        "ready",
+        "exec-start",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "B_kill_before_effect",
+      "policy": "redeliver",
+      "i": 1,
+      "effects": 1,
+      "outcome": "exactly once, success on first result",
+      "ms": 541,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "ok"
+      ],
+      "sends": [
+        2
+      ],
+      "dedup": [
+        false
+      ],
+      "orphanResults": 0,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "exited",
+        "ready",
+        "exec-start",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "B_kill_before_effect",
+      "policy": "redeliver",
+      "i": 2,
+      "effects": 1,
+      "outcome": "exactly once, success on first result",
+      "ms": 512,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "ok"
+      ],
+      "sends": [
+        2
+      ],
+      "dedup": [
+        false
+      ],
+      "orphanResults": 0,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "exited",
+        "ready",
+        "exec-start",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "B_kill_before_effect",
+      "policy": "redeliver",
+      "i": 3,
+      "effects": 1,
+      "outcome": "exactly once, success on first result",
+      "ms": 517,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "ok"
+      ],
+      "sends": [
+        2
+      ],
+      "dedup": [
+        false
+      ],
+      "orphanResults": 0,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "exited",
+        "ready",
+        "exec-start",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "B_kill_before_effect",
+      "policy": "redeliver",
+      "i": 4,
+      "effects": 1,
+      "outcome": "exactly once, success on first result",
+      "ms": 495,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "ok"
+      ],
+      "sends": [
+        2
+      ],
+      "dedup": [
+        false
+      ],
+      "orphanResults": 0,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "exited",
+        "ready",
+        "exec-start",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "B_kill_before_effect",
+      "policy": "redeliver",
+      "i": 5,
+      "effects": 1,
+      "outcome": "exactly once, success on first result",
+      "ms": 497,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "ok"
+      ],
+      "sends": [
+        2
+      ],
+      "dedup": [
+        false
+      ],
+      "orphanResults": 0,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "exited",
+        "ready",
+        "exec-start",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "B_kill_before_effect",
+      "policy": "redeliver",
+      "i": 6,
+      "effects": 1,
+      "outcome": "exactly once, success on first result",
+      "ms": 542,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "ok"
+      ],
+      "sends": [
+        2
+      ],
+      "dedup": [
+        false
+      ],
+      "orphanResults": 0,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "exited",
+        "ready",
+        "exec-start",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "B_kill_before_effect",
+      "policy": "redeliver",
+      "i": 7,
+      "effects": 1,
+      "outcome": "exactly once, success on first result",
+      "ms": 525,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "ok"
+      ],
+      "sends": [
+        2
+      ],
+      "dedup": [
+        false
+      ],
+      "orphanResults": 0,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "exited",
+        "ready",
+        "exec-start",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "B_kill_before_effect",
+      "policy": "redeliver",
+      "i": 8,
+      "effects": 1,
+      "outcome": "exactly once, success on first result",
+      "ms": 483,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "ok"
+      ],
+      "sends": [
+        2
+      ],
+      "dedup": [
+        false
+      ],
+      "orphanResults": 0,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "exited",
+        "ready",
+        "exec-start",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "B_kill_before_effect",
+      "policy": "redeliver",
+      "i": 9,
+      "effects": 1,
+      "outcome": "exactly once, success on first result",
+      "ms": 508,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "ok"
+      ],
+      "sends": [
+        2
+      ],
+      "dedup": [
+        false
+      ],
+      "orphanResults": 0,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "exited",
+        "ready",
+        "exec-start",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "B2_crash_after_effect",
+      "policy": "fail",
+      "i": 0,
+      "effects": 2,
+      "outcome": "duplicated (2 effects)",
+      "ms": 1897,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "error: The executor disconnected while the tool was running. Its outcome is unknown.",
+        "ok"
+      ],
+      "sends": [
+        1,
+        1
+      ],
+      "dedup": [
+        false,
+        false
+      ],
+      "orphanResults": 0,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "exited",
+        "ready",
+        "exec-start",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "B2_crash_after_effect",
+      "policy": "fail",
+      "i": 1,
+      "effects": 2,
+      "outcome": "duplicated (2 effects)",
+      "ms": 1912,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "error: The executor disconnected while the tool was running. Its outcome is unknown.",
+        "ok"
+      ],
+      "sends": [
+        1,
+        1
+      ],
+      "dedup": [
+        false,
+        false
+      ],
+      "orphanResults": 0,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "exited",
+        "ready",
+        "exec-start",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "B2_crash_after_effect",
+      "policy": "fail",
+      "i": 2,
+      "effects": 2,
+      "outcome": "duplicated (2 effects)",
+      "ms": 1902,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "error: The executor disconnected while the tool was running. Its outcome is unknown.",
+        "ok"
+      ],
+      "sends": [
+        1,
+        1
+      ],
+      "dedup": [
+        false,
+        false
+      ],
+      "orphanResults": 0,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "exited",
+        "ready",
+        "exec-start",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "B2_crash_after_effect",
+      "policy": "fail",
+      "i": 3,
+      "effects": 2,
+      "outcome": "duplicated (2 effects)",
+      "ms": 1881,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "error: The executor disconnected while the tool was running. Its outcome is unknown.",
+        "ok"
+      ],
+      "sends": [
+        1,
+        1
+      ],
+      "dedup": [
+        false,
+        false
+      ],
+      "orphanResults": 0,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "exited",
+        "ready",
+        "exec-start",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "B2_crash_after_effect",
+      "policy": "fail",
+      "i": 4,
+      "effects": 2,
+      "outcome": "duplicated (2 effects)",
+      "ms": 1887,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "error: The executor disconnected while the tool was running. Its outcome is unknown.",
+        "ok"
+      ],
+      "sends": [
+        1,
+        1
+      ],
+      "dedup": [
+        false,
+        false
+      ],
+      "orphanResults": 0,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "exited",
+        "ready",
+        "exec-start",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "B2_crash_after_effect",
+      "policy": "fail",
+      "i": 5,
+      "effects": 2,
+      "outcome": "duplicated (2 effects)",
+      "ms": 1890,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "error: The executor disconnected while the tool was running. Its outcome is unknown.",
+        "ok"
+      ],
+      "sends": [
+        1,
+        1
+      ],
+      "dedup": [
+        false,
+        false
+      ],
+      "orphanResults": 0,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "exited",
+        "ready",
+        "exec-start",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "B2_crash_after_effect",
+      "policy": "fail",
+      "i": 6,
+      "effects": 2,
+      "outcome": "duplicated (2 effects)",
+      "ms": 1908,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "error: The executor disconnected while the tool was running. Its outcome is unknown.",
+        "ok"
+      ],
+      "sends": [
+        1,
+        1
+      ],
+      "dedup": [
+        false,
+        false
+      ],
+      "orphanResults": 0,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "exited",
+        "ready",
+        "exec-start",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "B2_crash_after_effect",
+      "policy": "fail",
+      "i": 7,
+      "effects": 2,
+      "outcome": "duplicated (2 effects)",
+      "ms": 1896,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "error: The executor disconnected while the tool was running. Its outcome is unknown.",
+        "ok"
+      ],
+      "sends": [
+        1,
+        1
+      ],
+      "dedup": [
+        false,
+        false
+      ],
+      "orphanResults": 0,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "exited",
+        "ready",
+        "exec-start",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "B2_crash_after_effect",
+      "policy": "fail",
+      "i": 8,
+      "effects": 2,
+      "outcome": "duplicated (2 effects)",
+      "ms": 1933,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "error: The executor disconnected while the tool was running. Its outcome is unknown.",
+        "ok"
+      ],
+      "sends": [
+        1,
+        1
+      ],
+      "dedup": [
+        false,
+        false
+      ],
+      "orphanResults": 0,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "exited",
+        "ready",
+        "exec-start",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "B2_crash_after_effect",
+      "policy": "fail",
+      "i": 9,
+      "effects": 2,
+      "outcome": "duplicated (2 effects)",
+      "ms": 1971,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "error: The executor disconnected while the tool was running. Its outcome is unknown.",
+        "ok"
+      ],
+      "sends": [
+        1,
+        1
+      ],
+      "dedup": [
+        false,
+        false
+      ],
+      "orphanResults": 0,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "exited",
+        "ready",
+        "exec-start",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "B2_crash_after_effect",
+      "policy": "redeliver",
+      "i": 0,
+      "effects": 2,
+      "outcome": "duplicated (2 effects)",
+      "ms": 919,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "ok"
+      ],
+      "sends": [
+        2
+      ],
+      "dedup": [
+        false
+      ],
+      "orphanResults": 0,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "exited",
+        "ready",
+        "exec-start",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "B2_crash_after_effect",
+      "policy": "redeliver",
+      "i": 1,
+      "effects": 2,
+      "outcome": "duplicated (2 effects)",
+      "ms": 927,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "ok"
+      ],
+      "sends": [
+        2
+      ],
+      "dedup": [
+        false
+      ],
+      "orphanResults": 0,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "exited",
+        "ready",
+        "exec-start",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "B2_crash_after_effect",
+      "policy": "redeliver",
+      "i": 2,
+      "effects": 2,
+      "outcome": "duplicated (2 effects)",
+      "ms": 917,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "ok"
+      ],
+      "sends": [
+        2
+      ],
+      "dedup": [
+        false
+      ],
+      "orphanResults": 0,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "exited",
+        "ready",
+        "exec-start",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "B2_crash_after_effect",
+      "policy": "redeliver",
+      "i": 3,
+      "effects": 2,
+      "outcome": "duplicated (2 effects)",
+      "ms": 904,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "ok"
+      ],
+      "sends": [
+        2
+      ],
+      "dedup": [
+        false
+      ],
+      "orphanResults": 0,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "exited",
+        "ready",
+        "exec-start",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "B2_crash_after_effect",
+      "policy": "redeliver",
+      "i": 4,
+      "effects": 2,
+      "outcome": "duplicated (2 effects)",
+      "ms": 926,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "ok"
+      ],
+      "sends": [
+        2
+      ],
+      "dedup": [
+        false
+      ],
+      "orphanResults": 0,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "exited",
+        "ready",
+        "exec-start",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "B2_crash_after_effect",
+      "policy": "redeliver",
+      "i": 5,
+      "effects": 2,
+      "outcome": "duplicated (2 effects)",
+      "ms": 932,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "ok"
+      ],
+      "sends": [
+        2
+      ],
+      "dedup": [
+        false
+      ],
+      "orphanResults": 0,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "exited",
+        "ready",
+        "exec-start",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "B2_crash_after_effect",
+      "policy": "redeliver",
+      "i": 6,
+      "effects": 2,
+      "outcome": "duplicated (2 effects)",
+      "ms": 936,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "ok"
+      ],
+      "sends": [
+        2
+      ],
+      "dedup": [
+        false
+      ],
+      "orphanResults": 0,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "exited",
+        "ready",
+        "exec-start",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "B2_crash_after_effect",
+      "policy": "redeliver",
+      "i": 7,
+      "effects": 2,
+      "outcome": "duplicated (2 effects)",
+      "ms": 932,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "ok"
+      ],
+      "sends": [
+        2
+      ],
+      "dedup": [
+        false
+      ],
+      "orphanResults": 0,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "exited",
+        "ready",
+        "exec-start",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "B2_crash_after_effect",
+      "policy": "redeliver",
+      "i": 8,
+      "effects": 2,
+      "outcome": "duplicated (2 effects)",
+      "ms": 915,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "ok"
+      ],
+      "sends": [
+        2
+      ],
+      "dedup": [
+        false
+      ],
+      "orphanResults": 0,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "exited",
+        "ready",
+        "exec-start",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "B2_crash_after_effect",
+      "policy": "redeliver",
+      "i": 9,
+      "effects": 2,
+      "outcome": "duplicated (2 effects)",
+      "ms": 892,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "ok"
+      ],
+      "sends": [
+        2
+      ],
+      "dedup": [
+        false
+      ],
+      "orphanResults": 0,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "exited",
+        "ready",
+        "exec-start",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "C_chatdo_reset",
+      "policy": "fail",
+      "i": 0,
+      "effects": 1,
+      "outcome": "exactly once, success on first result",
+      "ms": 458,
+      "recoveredVia": "wait-after-chatdo-reset",
+      "agentSaw": [
+        "ok"
+      ],
+      "sends": [],
+      "dedup": [],
+      "orphanResults": 0,
+      "joinedPending": 1,
+      "daemonEvents": [
+        "exec-start",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "C_chatdo_reset",
+      "policy": "fail",
+      "i": 1,
+      "effects": 1,
+      "outcome": "exactly once, success on first result",
+      "ms": 448,
+      "recoveredVia": "wait-after-chatdo-reset",
+      "agentSaw": [
+        "ok"
+      ],
+      "sends": [],
+      "dedup": [],
+      "orphanResults": 0,
+      "joinedPending": 1,
+      "daemonEvents": [
+        "exec-start",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "C_chatdo_reset",
+      "policy": "fail",
+      "i": 2,
+      "effects": 1,
+      "outcome": "exactly once, success on first result",
+      "ms": 440,
+      "recoveredVia": "wait-after-chatdo-reset",
+      "agentSaw": [
+        "ok"
+      ],
+      "sends": [],
+      "dedup": [],
+      "orphanResults": 0,
+      "joinedPending": 1,
+      "daemonEvents": [
+        "exec-start",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "C_chatdo_reset",
+      "policy": "fail",
+      "i": 3,
+      "effects": 1,
+      "outcome": "exactly once, success on first result",
+      "ms": 454,
+      "recoveredVia": "wait-after-chatdo-reset",
+      "agentSaw": [
+        "ok"
+      ],
+      "sends": [],
+      "dedup": [],
+      "orphanResults": 0,
+      "joinedPending": 1,
+      "daemonEvents": [
+        "exec-start",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "C_chatdo_reset",
+      "policy": "fail",
+      "i": 4,
+      "effects": 1,
+      "outcome": "exactly once, success on first result",
+      "ms": 561,
+      "recoveredVia": "wait-after-chatdo-reset",
+      "agentSaw": [
+        "ok"
+      ],
+      "sends": [],
+      "dedup": [],
+      "orphanResults": 0,
+      "joinedPending": 1,
+      "daemonEvents": [
+        "exec-start",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "C_chatdo_reset",
+      "policy": "fail",
+      "i": 5,
+      "effects": 1,
+      "outcome": "exactly once, success on first result",
+      "ms": 451,
+      "recoveredVia": "wait-after-chatdo-reset",
+      "agentSaw": [
+        "ok"
+      ],
+      "sends": [],
+      "dedup": [],
+      "orphanResults": 0,
+      "joinedPending": 1,
+      "daemonEvents": [
+        "exec-start",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "C_chatdo_reset",
+      "policy": "fail",
+      "i": 6,
+      "effects": 1,
+      "outcome": "exactly once, success on first result",
+      "ms": 451,
+      "recoveredVia": "wait-after-chatdo-reset",
+      "agentSaw": [
+        "ok"
+      ],
+      "sends": [],
+      "dedup": [],
+      "orphanResults": 0,
+      "joinedPending": 1,
+      "daemonEvents": [
+        "exec-start",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "C_chatdo_reset",
+      "policy": "fail",
+      "i": 7,
+      "effects": 1,
+      "outcome": "exactly once, success on first result",
+      "ms": 446,
+      "recoveredVia": "wait-after-chatdo-reset",
+      "agentSaw": [
+        "ok"
+      ],
+      "sends": [],
+      "dedup": [],
+      "orphanResults": 0,
+      "joinedPending": 1,
+      "daemonEvents": [
+        "exec-start",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "C_chatdo_reset",
+      "policy": "fail",
+      "i": 8,
+      "effects": 1,
+      "outcome": "exactly once, success on first result",
+      "ms": 446,
+      "recoveredVia": "wait-after-chatdo-reset",
+      "agentSaw": [
+        "ok"
+      ],
+      "sends": [],
+      "dedup": [],
+      "orphanResults": 0,
+      "joinedPending": 1,
+      "daemonEvents": [
+        "exec-start",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "C_chatdo_reset",
+      "policy": "fail",
+      "i": 9,
+      "effects": 1,
+      "outcome": "exactly once, success on first result",
+      "ms": 447,
+      "recoveredVia": "wait-after-chatdo-reset",
+      "agentSaw": [
+        "ok"
+      ],
+      "sends": [],
+      "dedup": [],
+      "orphanResults": 0,
+      "joinedPending": 1,
+      "daemonEvents": [
+        "exec-start",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "C_chatdo_reset",
+      "policy": "redeliver",
+      "i": 0,
+      "effects": 1,
+      "outcome": "exactly once, success on first result",
+      "ms": 449,
+      "recoveredVia": "wait-after-chatdo-reset",
+      "agentSaw": [
+        "ok"
+      ],
+      "sends": [],
+      "dedup": [],
+      "orphanResults": 0,
+      "joinedPending": 1,
+      "daemonEvents": [
+        "exec-start",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "C_chatdo_reset",
+      "policy": "redeliver",
+      "i": 1,
+      "effects": 1,
+      "outcome": "exactly once, success on first result",
+      "ms": 461,
+      "recoveredVia": "wait-after-chatdo-reset",
+      "agentSaw": [
+        "ok"
+      ],
+      "sends": [],
+      "dedup": [],
+      "orphanResults": 0,
+      "joinedPending": 1,
+      "daemonEvents": [
+        "exec-start",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "C_chatdo_reset",
+      "policy": "redeliver",
+      "i": 2,
+      "effects": 1,
+      "outcome": "exactly once, success on first result",
+      "ms": 452,
+      "recoveredVia": "wait-after-chatdo-reset",
+      "agentSaw": [
+        "ok"
+      ],
+      "sends": [],
+      "dedup": [],
+      "orphanResults": 0,
+      "joinedPending": 1,
+      "daemonEvents": [
+        "exec-start",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "C_chatdo_reset",
+      "policy": "redeliver",
+      "i": 3,
+      "effects": 1,
+      "outcome": "exactly once, success on first result",
+      "ms": 512,
+      "recoveredVia": "wait-after-chatdo-reset",
+      "agentSaw": [
+        "ok"
+      ],
+      "sends": [],
+      "dedup": [],
+      "orphanResults": 0,
+      "joinedPending": 1,
+      "daemonEvents": [
+        "exec-start",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "C_chatdo_reset",
+      "policy": "redeliver",
+      "i": 4,
+      "effects": 1,
+      "outcome": "exactly once, success on first result",
+      "ms": 441,
+      "recoveredVia": "wait-after-chatdo-reset",
+      "agentSaw": [
+        "ok"
+      ],
+      "sends": [],
+      "dedup": [],
+      "orphanResults": 0,
+      "joinedPending": 1,
+      "daemonEvents": [
+        "exec-start",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "C_chatdo_reset",
+      "policy": "redeliver",
+      "i": 5,
+      "effects": 1,
+      "outcome": "exactly once, success on first result",
+      "ms": 450,
+      "recoveredVia": "wait-after-chatdo-reset",
+      "agentSaw": [
+        "ok"
+      ],
+      "sends": [],
+      "dedup": [],
+      "orphanResults": 0,
+      "joinedPending": 1,
+      "daemonEvents": [
+        "exec-start",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "C_chatdo_reset",
+      "policy": "redeliver",
+      "i": 6,
+      "effects": 1,
+      "outcome": "exactly once, success on first result",
+      "ms": 450,
+      "recoveredVia": "wait-after-chatdo-reset",
+      "agentSaw": [
+        "ok"
+      ],
+      "sends": [],
+      "dedup": [],
+      "orphanResults": 0,
+      "joinedPending": 1,
+      "daemonEvents": [
+        "exec-start",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "C_chatdo_reset",
+      "policy": "redeliver",
+      "i": 7,
+      "effects": 1,
+      "outcome": "exactly once, success on first result",
+      "ms": 457,
+      "recoveredVia": "wait-after-chatdo-reset",
+      "agentSaw": [
+        "ok"
+      ],
+      "sends": [],
+      "dedup": [],
+      "orphanResults": 0,
+      "joinedPending": 1,
+      "daemonEvents": [
+        "exec-start",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "C_chatdo_reset",
+      "policy": "redeliver",
+      "i": 8,
+      "effects": 1,
+      "outcome": "exactly once, success on first result",
+      "ms": 458,
+      "recoveredVia": "wait-after-chatdo-reset",
+      "agentSaw": [
+        "ok"
+      ],
+      "sends": [],
+      "dedup": [],
+      "orphanResults": 0,
+      "joinedPending": 1,
+      "daemonEvents": [
+        "exec-start",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "C_chatdo_reset",
+      "policy": "redeliver",
+      "i": 9,
+      "effects": 1,
+      "outcome": "exactly once, success on first result",
+      "ms": 489,
+      "recoveredVia": "wait-after-chatdo-reset",
+      "agentSaw": [
+        "ok"
+      ],
+      "sends": [],
+      "dedup": [],
+      "orphanResults": 0,
+      "joinedPending": 1,
+      "daemonEvents": [
+        "exec-start",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "D_half_open",
+      "policy": "fail",
+      "i": 0,
+      "effects": 2,
+      "outcome": "duplicated (2 effects)",
+      "ms": 3479,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "error: The executor disconnected while the tool was running. Its outcome is unknown.",
+        "ok"
+      ],
+      "sends": [
+        1,
+        1
+      ],
+      "dedup": [
+        false,
+        false
+      ],
+      "orphanResults": 0,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "exec-end",
+        "heartbeat-timeout",
+        "disconnected",
+        "ready",
+        "exec-start",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "D_half_open",
+      "policy": "fail",
+      "i": 1,
+      "effects": 2,
+      "outcome": "duplicated (2 effects)",
+      "ms": 3102,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "error: The executor disconnected while the tool was running. Its outcome is unknown.",
+        "ok"
+      ],
+      "sends": [
+        1,
+        1
+      ],
+      "dedup": [
+        false,
+        false
+      ],
+      "orphanResults": 0,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "exec-end",
+        "heartbeat-timeout",
+        "disconnected",
+        "ready",
+        "exec-start",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "D_half_open",
+      "policy": "fail",
+      "i": 2,
+      "effects": 2,
+      "outcome": "duplicated (2 effects)",
+      "ms": 3079,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "error: The executor disconnected while the tool was running. Its outcome is unknown.",
+        "ok"
+      ],
+      "sends": [
+        1,
+        1
+      ],
+      "dedup": [
+        false,
+        false
+      ],
+      "orphanResults": 0,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "exec-end",
+        "heartbeat-timeout",
+        "disconnected",
+        "ready",
+        "exec-start",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "D_half_open",
+      "policy": "fail",
+      "i": 3,
+      "effects": 2,
+      "outcome": "duplicated (2 effects)",
+      "ms": 3055,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "error: The executor disconnected while the tool was running. Its outcome is unknown.",
+        "ok"
+      ],
+      "sends": [
+        1,
+        1
+      ],
+      "dedup": [
+        false,
+        false
+      ],
+      "orphanResults": 0,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "exec-end",
+        "heartbeat-timeout",
+        "disconnected",
+        "ready",
+        "exec-start",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "D_half_open",
+      "policy": "fail",
+      "i": 4,
+      "effects": 2,
+      "outcome": "duplicated (2 effects)",
+      "ms": 3117,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "error: The executor disconnected while the tool was running. Its outcome is unknown.",
+        "ok"
+      ],
+      "sends": [
+        1,
+        1
+      ],
+      "dedup": [
+        false,
+        false
+      ],
+      "orphanResults": 0,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "exec-end",
+        "heartbeat-timeout",
+        "disconnected",
+        "ready",
+        "exec-start",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "D_half_open",
+      "policy": "fail",
+      "i": 5,
+      "effects": 2,
+      "outcome": "duplicated (2 effects)",
+      "ms": 3079,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "error: The executor disconnected while the tool was running. Its outcome is unknown.",
+        "ok"
+      ],
+      "sends": [
+        1,
+        1
+      ],
+      "dedup": [
+        false,
+        false
+      ],
+      "orphanResults": 0,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "exec-end",
+        "heartbeat-timeout",
+        "disconnected",
+        "ready",
+        "exec-start",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "D_half_open",
+      "policy": "fail",
+      "i": 6,
+      "effects": 2,
+      "outcome": "duplicated (2 effects)",
+      "ms": 3092,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "error: The executor disconnected while the tool was running. Its outcome is unknown.",
+        "ok"
+      ],
+      "sends": [
+        1,
+        1
+      ],
+      "dedup": [
+        false,
+        false
+      ],
+      "orphanResults": 0,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "exec-end",
+        "heartbeat-timeout",
+        "disconnected",
+        "ready",
+        "exec-start",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "D_half_open",
+      "policy": "fail",
+      "i": 7,
+      "effects": 2,
+      "outcome": "duplicated (2 effects)",
+      "ms": 3076,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "error: The executor disconnected while the tool was running. Its outcome is unknown.",
+        "ok"
+      ],
+      "sends": [
+        1,
+        1
+      ],
+      "dedup": [
+        false,
+        false
+      ],
+      "orphanResults": 0,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "exec-end",
+        "heartbeat-timeout",
+        "disconnected",
+        "ready",
+        "exec-start",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "D_half_open",
+      "policy": "fail",
+      "i": 8,
+      "effects": 2,
+      "outcome": "duplicated (2 effects)",
+      "ms": 3085,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "error: The executor disconnected while the tool was running. Its outcome is unknown.",
+        "ok"
+      ],
+      "sends": [
+        1,
+        1
+      ],
+      "dedup": [
+        false,
+        false
+      ],
+      "orphanResults": 0,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "exec-end",
+        "heartbeat-timeout",
+        "disconnected",
+        "ready",
+        "exec-start",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "D_half_open",
+      "policy": "fail",
+      "i": 9,
+      "effects": 2,
+      "outcome": "duplicated (2 effects)",
+      "ms": 3114,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "error: The executor disconnected while the tool was running. Its outcome is unknown.",
+        "ok"
+      ],
+      "sends": [
+        1,
+        1
+      ],
+      "dedup": [
+        false,
+        false
+      ],
+      "orphanResults": 0,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "exec-end",
+        "heartbeat-timeout",
+        "disconnected",
+        "ready",
+        "exec-start",
+        "exec-end"
+      ]
+    },
+    {
+      "scenario": "D_half_open",
+      "policy": "redeliver",
+      "i": 0,
+      "effects": 1,
+      "outcome": "exactly once, success on first result",
+      "ms": 2031,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "ok"
+      ],
+      "sends": [
+        2
+      ],
+      "dedup": [
+        true
+      ],
+      "orphanResults": 0,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "exec-end",
+        "heartbeat-timeout",
+        "disconnected",
+        "ready",
+        "dedup"
+      ]
+    },
+    {
+      "scenario": "D_half_open",
+      "policy": "redeliver",
+      "i": 1,
+      "effects": 1,
+      "outcome": "exactly once, success on first result",
+      "ms": 1097,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "ok"
+      ],
+      "sends": [
+        2
+      ],
+      "dedup": [
+        true
+      ],
+      "orphanResults": 0,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "exec-end",
+        "heartbeat-timeout",
+        "disconnected",
+        "ready",
+        "dedup"
+      ]
+    },
+    {
+      "scenario": "D_half_open",
+      "policy": "redeliver",
+      "i": 2,
+      "effects": 1,
+      "outcome": "exactly once, success on first result",
+      "ms": 1100,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "ok"
+      ],
+      "sends": [
+        2
+      ],
+      "dedup": [
+        true
+      ],
+      "orphanResults": 0,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "exec-end",
+        "heartbeat-timeout",
+        "disconnected",
+        "ready",
+        "dedup"
+      ]
+    },
+    {
+      "scenario": "D_half_open",
+      "policy": "redeliver",
+      "i": 3,
+      "effects": 1,
+      "outcome": "exactly once, success on first result",
+      "ms": 1295,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "ok"
+      ],
+      "sends": [
+        2
+      ],
+      "dedup": [
+        true
+      ],
+      "orphanResults": 0,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "exec-end",
+        "heartbeat-timeout",
+        "disconnected",
+        "ready",
+        "dedup"
+      ]
+    },
+    {
+      "scenario": "D_half_open",
+      "policy": "redeliver",
+      "i": 4,
+      "effects": 1,
+      "outcome": "exactly once, success on first result",
+      "ms": 1961,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "ok"
+      ],
+      "sends": [
+        2
+      ],
+      "dedup": [
+        true
+      ],
+      "orphanResults": 0,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "exec-end",
+        "heartbeat-timeout",
+        "disconnected",
+        "ready",
+        "dedup"
+      ]
+    },
+    {
+      "scenario": "D_half_open",
+      "policy": "redeliver",
+      "i": 5,
+      "effects": 1,
+      "outcome": "exactly once, success on first result",
+      "ms": 1111,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "ok"
+      ],
+      "sends": [
+        2
+      ],
+      "dedup": [
+        true
+      ],
+      "orphanResults": 0,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "exec-end",
+        "heartbeat-timeout",
+        "disconnected",
+        "ready",
+        "dedup"
+      ]
+    },
+    {
+      "scenario": "D_half_open",
+      "policy": "redeliver",
+      "i": 6,
+      "effects": 1,
+      "outcome": "exactly once, success on first result",
+      "ms": 1101,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "ok"
+      ],
+      "sends": [
+        2
+      ],
+      "dedup": [
+        true
+      ],
+      "orphanResults": 0,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "exec-end",
+        "heartbeat-timeout",
+        "disconnected",
+        "ready",
+        "dedup"
+      ]
+    },
+    {
+      "scenario": "D_half_open",
+      "policy": "redeliver",
+      "i": 7,
+      "effects": 1,
+      "outcome": "exactly once, success on first result",
+      "ms": 1102,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "ok"
+      ],
+      "sends": [
+        2
+      ],
+      "dedup": [
+        true
+      ],
+      "orphanResults": 0,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "exec-end",
+        "heartbeat-timeout",
+        "disconnected",
+        "ready",
+        "dedup"
+      ]
+    },
+    {
+      "scenario": "D_half_open",
+      "policy": "redeliver",
+      "i": 8,
+      "effects": 1,
+      "outcome": "exactly once, success on first result",
+      "ms": 1061,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "ok"
+      ],
+      "sends": [
+        2
+      ],
+      "dedup": [
+        true
+      ],
+      "orphanResults": 0,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "exec-end",
+        "heartbeat-timeout",
+        "disconnected",
+        "ready",
+        "dedup"
+      ]
+    },
+    {
+      "scenario": "D_half_open",
+      "policy": "redeliver",
+      "i": 9,
+      "effects": 1,
+      "outcome": "exactly once, success on first result",
+      "ms": 1088,
+      "recoveredVia": "stream",
+      "agentSaw": [
+        "ok"
+      ],
+      "sends": [
+        2
+      ],
+      "dedup": [
+        true
+      ],
+      "orphanResults": 0,
+      "joinedPending": 0,
+      "daemonEvents": [
+        "exec-start",
+        "exec-end",
+        "heartbeat-timeout",
+        "disconnected",
+        "ready",
+        "dedup"
+      ]
+    }
+  ],
+  "t6Summary": {
+    "A_socket_drop/fail": {
+      "outcomes": {
+        "duplicated (2 effects)": 10
+      },
+      "p50_ms": 1472,
+      "max_ms": 1540,
+      "example_agent_saw": [
+        "error: The executor disconnected while the tool was running. Its outcome is unknown.",
+        "ok"
+      ],
+      "orphan_results": 10,
+      "joined_pending": 0,
+      "dedup_hits": 0
+    },
+    "A_socket_drop/redeliver": {
+      "outcomes": {
+        "exactly once, success on first result": 10
+      },
+      "p50_ms": 447,
+      "max_ms": 468,
+      "example_agent_saw": [
+        "ok"
+      ],
+      "orphan_results": 0,
+      "joined_pending": 0,
+      "dedup_hits": 0
+    },
+    "B_kill_before_effect/fail": {
+      "outcomes": {
+        "exactly once, after an error result + model retry": 10
+      },
+      "p50_ms": 1484,
+      "max_ms": 1534,
+      "example_agent_saw": [
+        "error: The executor disconnected while the tool was running. Its outcome is unknown.",
+        "ok"
+      ],
+      "orphan_results": 0,
+      "joined_pending": 0,
+      "dedup_hits": 0
+    },
+    "B_kill_before_effect/redeliver": {
+      "outcomes": {
+        "exactly once, success on first result": 10
+      },
+      "p50_ms": 512,
+      "max_ms": 542,
+      "example_agent_saw": [
+        "ok"
+      ],
+      "orphan_results": 0,
+      "joined_pending": 0,
+      "dedup_hits": 0
+    },
+    "B2_crash_after_effect/fail": {
+      "outcomes": {
+        "duplicated (2 effects)": 10
+      },
+      "p50_ms": 1902,
+      "max_ms": 1971,
+      "example_agent_saw": [
+        "error: The executor disconnected while the tool was running. Its outcome is unknown.",
+        "ok"
+      ],
+      "orphan_results": 0,
+      "joined_pending": 0,
+      "dedup_hits": 0
+    },
+    "B2_crash_after_effect/redeliver": {
+      "outcomes": {
+        "duplicated (2 effects)": 10
+      },
+      "p50_ms": 926,
+      "max_ms": 936,
+      "example_agent_saw": [
+        "ok"
+      ],
+      "orphan_results": 0,
+      "joined_pending": 0,
+      "dedup_hits": 0
+    },
+    "C_chatdo_reset/fail": {
+      "outcomes": {
+        "exactly once, success on first result": 10
+      },
+      "p50_ms": 451,
+      "max_ms": 561,
+      "example_agent_saw": [
+        "ok"
+      ],
+      "orphan_results": 0,
+      "joined_pending": 10,
+      "dedup_hits": 0
+    },
+    "C_chatdo_reset/redeliver": {
+      "outcomes": {
+        "exactly once, success on first result": 10
+      },
+      "p50_ms": 457,
+      "max_ms": 512,
+      "example_agent_saw": [
+        "ok"
+      ],
+      "orphan_results": 0,
+      "joined_pending": 10,
+      "dedup_hits": 0
+    },
+    "D_half_open/fail": {
+      "outcomes": {
+        "duplicated (2 effects)": 10
+      },
+      "p50_ms": 3092,
+      "max_ms": 3479,
+      "example_agent_saw": [
+        "error: The executor disconnected while the tool was running. Its outcome is unknown.",
+        "ok"
+      ],
+      "orphan_results": 0,
+      "joined_pending": 0,
+      "dedup_hits": 0
+    },
+    "D_half_open/redeliver": {
+      "outcomes": {
+        "exactly once, success on first result": 10
+      },
+      "p50_ms": 1102,
+      "max_ms": 2031,
+      "example_agent_saw": [
+        "ok"
+      ],
+      "orphan_results": 0,
+      "joined_pending": 0,
+      "dedup_hits": 10
+    }
+  },
+  "t7": [
+    {
+      "idleS": 5,
+      "wakeBy": "ws_message",
+      "rttMs": 1.54,
+      "hibernated": false,
+      "wakes": 1,
+      "wallMs": 3
+    },
+    {
+      "idleS": 5,
+      "wakeBy": "rpc_call",
+      "rttMs": 34.82,
+      "hibernated": false,
+      "wakes": 1,
+      "wallMs": 36
+    },
+    {
+      "idleS": 5,
+      "wakeBy": "ws_message",
+      "rttMs": 2.58,
+      "hibernated": false,
+      "wakes": 1,
+      "wallMs": 5
+    },
+    {
+      "idleS": 5,
+      "wakeBy": "rpc_call",
+      "rttMs": 18.92,
+      "hibernated": false,
+      "wakes": 1,
+      "wallMs": 20
+    },
+    {
+      "idleS": 5,
+      "wakeBy": "ws_message",
+      "rttMs": 17.31,
+      "hibernated": false,
+      "wakes": 1,
+      "wallMs": 27
+    },
+    {
+      "idleS": 5,
+      "wakeBy": "rpc_call",
+      "rttMs": 24.7,
+      "hibernated": false,
+      "wakes": 1,
+      "wallMs": 26
+    },
+    {
+      "idleS": 9,
+      "wakeBy": "ws_message",
+      "rttMs": 3.05,
+      "hibernated": false,
+      "wakes": 1,
+      "wallMs": 5
+    },
+    {
+      "idleS": 9,
+      "wakeBy": "rpc_call",
+      "rttMs": 32.41,
+      "hibernated": false,
+      "wakes": 1,
+      "wallMs": 34
+    },
+    {
+      "idleS": 9,
+      "wakeBy": "ws_message",
+      "rttMs": 3.27,
+      "hibernated": false,
+      "wakes": 1,
+      "wallMs": 7
+    },
+    {
+      "idleS": 9,
+      "wakeBy": "rpc_call",
+      "rttMs": 41.84,
+      "hibernated": false,
+      "wakes": 1,
+      "wallMs": 43
+    },
+    {
+      "idleS": 9,
+      "wakeBy": "ws_message",
+      "rttMs": 11.34,
+      "hibernated": false,
+      "wakes": 1,
+      "wallMs": 20
+    },
+    {
+      "idleS": 9,
+      "wakeBy": "rpc_call",
+      "rttMs": 34.8,
+      "hibernated": false,
+      "wakes": 1,
+      "wallMs": 39
+    },
+    {
+      "idleS": 11,
+      "wakeBy": "ws_message",
+      "rttMs": 9.3,
+      "hibernated": true,
+      "wakes": 2,
+      "wallMs": 13
+    },
+    {
+      "idleS": 11,
+      "wakeBy": "rpc_call",
+      "rttMs": 47.61,
+      "hibernated": true,
+      "wakes": 3,
+      "wallMs": 56
+    },
+    {
+      "idleS": 11,
+      "wakeBy": "ws_message",
+      "rttMs": 5.04,
+      "hibernated": true,
+      "wakes": 4,
+      "wallMs": 9
+    },
+    {
+      "idleS": 11,
+      "wakeBy": "rpc_call",
+      "rttMs": 33.81,
+      "hibernated": true,
+      "wakes": 5,
+      "wallMs": 35
+    },
+    {
+      "idleS": 11,
+      "wakeBy": "ws_message",
+      "rttMs": 7.43,
+      "hibernated": true,
+      "wakes": 6,
+      "wallMs": 11
+    },
+    {
+      "idleS": 11,
+      "wakeBy": "rpc_call",
+      "rttMs": 34.26,
+      "hibernated": true,
+      "wakes": 7,
+      "wallMs": 35
+    },
+    {
+      "idleS": 30,
+      "wakeBy": "ws_message",
+      "rttMs": 11.63,
+      "hibernated": true,
+      "wakes": 8,
+      "wallMs": 15
+    },
+    {
+      "idleS": 30,
+      "wakeBy": "rpc_call",
+      "rttMs": 37.27,
+      "hibernated": true,
+      "wakes": 9,
+      "wallMs": 39
+    },
+    {
+      "idleS": 30,
+      "wakeBy": "ws_message",
+      "rttMs": 5.81,
+      "hibernated": true,
+      "wakes": 10,
+      "wallMs": 9
+    },
+    {
+      "idleS": 30,
+      "wakeBy": "rpc_call",
+      "rttMs": 32.68,
+      "hibernated": true,
+      "wakes": 11,
+      "wallMs": 34
+    },
+    {
+      "idleS": 30,
+      "wakeBy": "ws_message",
+      "rttMs": 28.49,
+      "hibernated": true,
+      "wakes": 12,
+      "wallMs": 34
+    },
+    {
+      "idleS": 30,
+      "wakeBy": "rpc_call",
+      "rttMs": 282.32,
+      "hibernated": true,
+      "wakes": 13,
+      "wallMs": 300
+    }
+  ]
+}
