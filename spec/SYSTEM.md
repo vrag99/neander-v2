@@ -1,6 +1,6 @@
 # Neander v2 system specification
 
-Status: **draft v0.1**, 2026-12-08. This is the source of truth for the architecture. Code, models and tests conform to it. A change to anything in sections 2, 3, 5 or 6 needs a human-reviewed diff to this file; those sections are meant to be `CODEOWNERS`-protected.
+Status: **draft v0.2**, 2026-12-08. This is the source of truth for the architecture. Code, models and tests conform to it. A change to anything in sections 2, 3, 5 or 6 needs a human-reviewed diff to this file; those sections are meant to be `CODEOWNERS`-protected. How to change this file, and when a change is required: [`PROCESS.md`](PROCESS.md).
 
 Sources: `research/README.md` (working decisions), `research/astra-round1.md` (review), `research/verification.md` (ladder), `research/billing.md` (ledger), `research/frontend-and-state-machines.md` (deciders, XState), `spikes/latency/RESULTS.md` (measurements). Where this spec and a research file disagree, the spec wins and the research file is historical.
 
@@ -17,6 +17,7 @@ So:
 |---|---|---|
 | ToolCall + Device + Session under the failure model (§4, §5) | **Quint model** (`spec/quint/`, to be written) | `quint run` on PR, `quint verify` nightly, traces replayed into the deciders |
 | Ledger (§5.4) | **Quint model** | Same, plus property tests on `PayerDO`'s core |
+| Each component's behaviour (ExecutorDO, SessionDO, daemon journal, PayerDO) | An **executable TypeScript reference model** (`packages/domain/<aggregate>/model.ts`) that doubles as the unit-test fake, as in S3 ShardStore | fast-check `commands` comparing the model with the real DO under `vitest-pool-workers`, with eviction injected |
 | Other aggregates (Pairing, Turn) | Decider types + invariants in this file | fast-check model-based tests |
 | Wire contracts (§6) | One schema source, versioned | Validation on both ends, CI regeneration diff |
 | UI flows | XState machines | `xstate/graph` paths, parity with the server deciders |
@@ -176,11 +177,12 @@ DO placement (`locationHint`) is open: it trades tool-call latency against laten
 ## 9. Conformance: how code is held to this spec
 
 1. **Model → code.** Each Quint action maps to one decider command and one structured event name. CI fails on any unmapped action or event. `quint run --mbt` traces are replayed through the deciders with state comparison at every step.
-2. **Code → model.** Simulator, workerd and production logs are replayed through the spec's transitions (an offline checker first, a monitor later).
-3. **Mutants.** Every invariant in §5 has its mutant, and CI requires the checker to catch it.
-4. **Error paths first.** Every `catch`, timeout and close handler on a §2 boundary has a test that triggers it.
-5. **Glue tests on the real runtime.** `@cloudflare/vitest-pool-workers` for eviction and alarms; Toxiproxy between daemon and `wrangler dev`; no hand-rolled fake servers.
-6. **First release gate (the crash test).** With a real daemon: put a barrier around a harmless marker append. Crash before launch, after append but before receipt, and after receipt but before reply. Redeliver each call and inspect the marker independently. Pass means zero or one append with a truthful `Unknown` in the ambiguous window, exactly one for a reported success, and zero duplicate launches. Then deliberately enable automatic retry, and require the gate to catch the duplicate.
+2. **Reference models.** Each component in §2 with behaviour of its own has a naive TypeScript model with the same interface. It is the fake used by other components' unit tests, and property-based tests check the real component against it, including after injected eviction (a weaker model says what eviction may lose). See `PROCESS.md` §1 and §5.
+3. **Code → model.** Simulator, workerd and production logs are replayed through the spec's transitions (an offline checker first, a monitor later).
+4. **Mutants.** Every invariant in §5 has its mutant, and CI requires the checker to catch it.
+5. **Error paths first.** Every `catch`, timeout and close handler on a §2 boundary has a test that triggers it.
+6. **Glue tests on the real runtime.** `@cloudflare/vitest-pool-workers` for eviction and alarms; Toxiproxy between daemon and `wrangler dev`; no hand-rolled fake servers.
+7. **First release gate (the crash test).** With a real daemon: put a barrier around a harmless marker append. Crash before launch, after append but before receipt, and after receipt but before reply. Redeliver each call and inspect the marker independently. Pass means zero or one append with a truthful `Unknown` in the ambiguous window, exactly one for a reported success, and zero duplicate launches. Then deliberately enable automatic retry, and require the gate to catch the duplicate.
 
 ## 10. Who writes what
 
@@ -201,3 +203,4 @@ DO placement (`locationHint`) is open: it trades tool-call latency against laten
 ## Changelog
 
 - v0.1 (2026-12-08): first draft from `research/` and the latency spike.
+- v0.2 (2026-12-08): added the executable reference-model layer (from S3 ShardStore) and the spec process in `PROCESS.md`.
