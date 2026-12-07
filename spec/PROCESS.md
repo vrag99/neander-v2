@@ -1,6 +1,6 @@
 # How Neander writes and keeps specs
 
-Status: draft v0.1, 2026-12-08. This file defines the process. [`SYSTEM.md`](SYSTEM.md) holds the spec itself. The reasoning and evidence are in [`../research/aws-spec-practice.md`](../research/aws-spec-practice.md).
+Status: draft v0.1, 2026-12-08. This file defines the process. [`SYSTEM.md`](SYSTEM.md) holds the spec itself. The reasoning and evidence are in [`../research/aws-spec-practice.md`](../research/aws-spec-practice.md). A complete worked example on a small app is in [`../examples/todo-next/`](../examples/todo-next/README.md).
 
 AWS's practice comes down to three things. Model the design before building it. Keep an executable model next to the code so the spec cannot rot. Check production against the spec. This file turns that into rules for Neander.
 

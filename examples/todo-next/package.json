@@ -1,0 +1,15 @@
+{
+  "name": "todo-next-spec-example",
+  "private": true,
+  "type": "module",
+  "description": "Spec-first todo app: Quint model, TypeScript deciders and UI machines, conformance and property tests",
+  "engines": { "node": ">=23.6" },
+  "scripts": {
+    "test": "node --test test/",
+    "spec:check": "for m in correct noDedupe outOfOrder; do echo \"== $m\"; quint run spec/todo.qnt --main=$m --invariant=inv --max-steps=25 --max-samples=20000 | grep -E \"\\[(ok|violation)\\]\"; done",
+    "spec:traces": "rm -f spec/traces/*.itf.json && quint run spec/todo.qnt --main=correct --invariant=inv --max-steps=30 --max-samples=500 --n-traces=20 --mbt --seed=0x2a --out-itf='spec/traces/correct_{seq}.itf.json'"
+  },
+  "devDependencies": {
+    "@informalsystems/quint": "^0.35.0"
+  }
+}
