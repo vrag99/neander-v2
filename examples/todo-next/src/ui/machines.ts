@@ -3,7 +3,7 @@
 // comes from ClientState. In the real app these would be XState v5 machines
 // with the same states and events; plain reducers keep this example dependency-free.
 
-import { validateTitle, type Msg, type OpId, type TodoId } from "../domain/todo.ts";
+import { validateTitle, type Msg, type Seq, type TodoId } from "../domain/todo.ts";
 
 // ---- 1. Editor: at most one todo is being edited (spec UI-1) ---------------------
 export type EditorState =
@@ -47,7 +47,7 @@ export function editor(s: EditorState, e: EditorEvent): { state: EditorState; ef
   }
 }
 
-// ---- 2. Sync: drains the outbox one message at a time (spec IN_ORDER) ---------------
+// ---- 2. Sync: drains the outbox one message at a time (spec SEQUENCED: only the outbox head) ---------------
 export type SyncState =
   | { readonly tag: "idle" }
   | { readonly tag: "sending"; readonly msg: Msg; readonly attempt: number }
@@ -56,7 +56,7 @@ export type SyncState =
 
 export type SyncEvent =
   | { readonly type: "OUTBOX_HEAD"; readonly msg: Msg | undefined } // the outbox changed; here is its head
-  | { readonly type: "ACK"; readonly opId: OpId }
+  | { readonly type: "ACK"; readonly seq: Seq }
   | { readonly type: "SEND_FAILED" } // network error or timeout: the outcome is unknown, so resend
   | { readonly type: "RETRY_TIMER" }
   | { readonly type: "OFFLINE" }
@@ -65,7 +65,7 @@ export type SyncEvent =
 export type SyncEffect =
   | { readonly type: "send"; readonly msg: Msg }
   | { readonly type: "startTimer"; readonly ms: number }
-  | { readonly type: "ack"; readonly opId: OpId }; // tell the domain to drop the op from the outbox
+  | { readonly type: "ack"; readonly seq: Seq }; // tell the domain to drop the op from the outbox
 
 export const syncInitial: SyncState = { tag: "idle" };
 export const MAX_BACKOFF_MS = 30_000;
@@ -86,8 +86,8 @@ export function sync(s: SyncState, e: SyncEvent): { state: SyncState; effects: S
     case "sending":
       switch (e.type) {
         case "ACK":
-          return e.opId === s.msg.opId
-            ? { state: { tag: "idle" }, effects: [{ type: "ack", opId: e.opId }] } // the app then sends OUTBOX_HEAD
+          return e.seq === s.msg.seq
+            ? { state: { tag: "idle" }, effects: [{ type: "ack", seq: e.seq }] } // the app then sends OUTBOX_HEAD
             : stay; // a late ack for an older op: already handled
         case "SEND_FAILED":
           return { state: { tag: "backoff", msg: s.msg, attempt: s.attempt + 1 }, effects: [{ type: "startTimer", ms: backoffMs(s.attempt + 1) }] };
@@ -97,9 +97,9 @@ export function sync(s: SyncState, e: SyncEvent): { state: SyncState; effects: S
     case "backoff":
       switch (e.type) {
         case "RETRY_TIMER":
-          return { state: { tag: "sending", msg: s.msg, attempt: s.attempt }, effects: [{ type: "send", msg: s.msg }] }; // same opId: the server dedupes
+          return { state: { tag: "sending", msg: s.msg, attempt: s.attempt }, effects: [{ type: "send", msg: s.msg }] }; // same seq: the server dedupes
         case "ACK":
-          return e.opId === s.msg.opId ? { state: { tag: "idle" }, effects: [{ type: "ack", opId: e.opId }] } : stay;
+          return e.seq === s.msg.seq ? { state: { tag: "idle" }, effects: [{ type: "ack", seq: e.seq }] } : stay;
         default:
           return stay;
       }

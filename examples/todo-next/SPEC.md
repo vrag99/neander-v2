@@ -1,100 +1,141 @@
-# Todo app specification
+# Todo sync specification
 
-Status: v1, 2026-12-08. This follows the template in [`../../spec/PROCESS.md`](../../spec/PROCESS.md) §3. The formal model is [`spec/todo.qnt`](spec/todo.qnt); the code is in `src/`; the checks are in `test/`.
+Status: v2, 2026-12-08. This follows the template in [`../../spec/PROCESS.md`](../../spec/PROCESS.md) §3.
+
+| Part | Where |
+|---|---|
+| Formal model | [`spec/todo.qnt`](spec/todo.qnt) (Quint) and its executable twin [`src/model/model.ts`](src/model/model.ts) |
+| Code | `src/domain`, `src/server`, `src/client` |
+| Checks | `test/` and `src/sim` |
+
+v1 had one device and an in-memory outbox. v2 adds two devices, pulls and page reloads.
 
 ## 1. Problem
 
-A single user keeps a todo list in a Next.js app. Every action must feel instant, even on a bad connection. The list must never silently lose, duplicate or resurrect a todo once the network recovers.
+One user keeps a todo list on several devices. Every action must feel instant, even offline.
+
+Once the network recovers:
+
+- no todo is silently lost, duplicated or resurrected;
+- every device shows the same list.
 
 ## 2. Requirements (EARS form)
 
 | ID | Requirement |
 |---|---|
-| R1 | WHEN the user submits a new title, THE app SHALL show the todo immediately, as not done |
-| R2 | WHEN the user toggles a todo, THE app SHALL flip its done state immediately |
-| R3 | WHEN the user commits an inline edit with a valid title, THE app SHALL show the new title immediately |
-| R4 | WHEN the user deletes a todo, THE app SHALL remove it immediately, and it SHALL NOT reappear |
-| R5 | WHILE the network is failing, THE app SHALL keep accepting actions and SHALL deliver them once it recovers |
+| R1 | WHEN the user adds, toggles, renames or deletes a todo, THE device SHALL show the change immediately |
+| R2 | WHILE the network fails, THE device SHALL keep accepting actions, and SHALL deliver them once it recovers |
+| R3 | WHEN the page reloads, THE device SHALL keep every change it has not yet delivered |
+| R4 | WHEN a device pulls, THE device SHALL show the server's list with its own pending changes on top |
+| R5 | THE server SHALL apply each change exactly once, and in the order the user made it on that device |
 | R6 | THE server SHALL accept only well-formed operations with valid titles (trimmed, 1–200 characters) |
-| R7 | WHILE operations are unsent, THE app SHALL show a "saving / offline" indicator |
+| R7 | WHILE changes are unsent, THE device SHALL show "Saving N…" |
 
 ## 3. Ownership
 
 | Fact | Owner | Others |
 |---|---|---|
-| The todo list | **Server** (`ServerState.todos`) | The client holds an optimistic projection |
-| Which operations were applied | **Server** (`ServerState.applied`) | — |
-| Operations the user made that the server hasn't acknowledged | **Client** (`ClientState.outbox`) | — |
-| Which todo is being edited, and the draft | **Editor machine** (UI only) | — |
-| Whether a request is in flight, and the backoff | **Sync machine** (UI only) | — |
+| The todo list | **Server** (`ServerState.todos`, plus `version`) | Each device keeps `base`, its last pulled snapshot |
+| Which ops were applied | **Server** (`lastSeq` per device) | Sent to devices in every snapshot |
+| Ops a device made that the server has not acked | **Device** (`outbox`, persisted) | — |
+| What the device shows | Derived: `view = rebase(base, outbox)` | Never stored independently |
+| Which todo is being edited | **Editor machine** (UI only) | — |
 
-## 4. State machines
+## 4. Protocol
 
-**Domain** (`src/domain/todo.ts`, `spec/todo.qnt` `apply`). Operations are `add | toggle | rename | delete`, applied by one pure function shared by client and server. Every operation has an `opId`, allocated by the client in increasing order.
+The **ops** are `add | toggle | rename | delete`. They are applied by one pure function, `applyOp`, which client and server share.
 
-**Server decider:** `decide(state, msg)` returns `OpApplied` if `opId` is new, or `OpDuplicate` if it was already applied. `evolve` applies the operation or does nothing. Every message is acknowledged.
+**Ids:**
 
-**Client:** `userDoes` validates, applies optimistically and appends to the outbox. `nextToSend` returns the head only. `onAck` removes the op from the outbox.
+- Each device numbers its ops with `seq` = 1, 2, 3, ….
+- A todo id is the device id followed by a counter (`A1`, `B1`), so two devices never create the same id.
+- Device ids must therefore be prefix-free. The page uses fixed-length random ids.
 
-**Editor** (`src/ui/machines.ts`):
-```
-viewing ──START_EDIT──► editing{todo, draft}
-editing ──CHANGE──► editing        ──CANCEL──► viewing
-editing ──COMMIT (valid)──► viewing  + effect rename
-editing ──COMMIT (invalid)──► editing{error}
-editing ──TODO_DELETED (this todo)──► viewing
-```
+**Device:**
 
-**Sync:**
-```
-idle ──OUTBOX_HEAD(msg)──► sending{msg}  + effect send
-sending ──ACK(msg.opId)──► idle  + effect ack        (the app then sends the next OUTBOX_HEAD)
-sending ──SEND_FAILED──► backoff{attempt+1}  + effect startTimer(min(500·2^n, 30s))
-backoff ──RETRY_TIMER──► sending  + effect send (same opId)
-any ──OFFLINE──► offline ──ONLINE(head)──► sending | idle
-```
+- `userDoes` validates the action, applies it to the view and appends `{client, seq, op}` to the outbox. The outbox is persisted before anything is sent.
+- `flush` sends only the head of the outbox, and resends the same head until it is acked.
+- `onAck(seq)` is cumulative: it removes every op with a seq up to and including `seq`, and folds them into `base`.
+- `onSnapshot(snap)` sets `base` to the snapshot and drops outbox ops with `seq ≤ snap.lastSeq[me]`, because the server already applied them. It then rebases the rest.
+- A reload rebuilds the device from storage.
 
-## 5. Invariants
+**Server decider** (`decideServer`):
 
-| ID | Invariant | Checked by | Mutant that must fail |
-|---|---|---|---|
-| I1 | Every stored title is valid | Quint `validTitles`; property test | — |
-| I2 | An acknowledged op was applied by the server | Quint `ackedMeansApplied` | — |
-| **I3** | **Convergence:** once the outbox is empty, the client shows exactly the server's list | Quint `converged`; property test | `noDedupe`, `outOfOrder`: both resurrect a deleted todo |
-| I4 | The outbox keeps user order | Quint `outboxOrdered`; property test | — |
-| UI-1 | At most one todo is edited at a time | `machines.test.ts` | — |
-| UI-2 | A rename is emitted only on a valid commit | `machines.test.ts` | — |
-| UI-3 | An invalid commit stays in editing with an error | `machines.test.ts` | — |
-| S-1 | At most one request is in flight | `machines.test.ts` | — |
-| S-2 | A resend keeps its `opId` | `machines.test.ts` | — |
-| S-3 | An ack reaches the domain once, only for the op in flight | `machines.test.ts` | — |
-| S-4 | Nothing is sent while offline | `machines.test.ts` | — |
+| Incoming seq | Event | Reply |
+|---|---|---|
+| `lastSeq[c] + 1` | `OpApplied` | 200 `{ack}` |
+| `≤ lastSeq[c]` | `OpDuplicate` | 200 `{ack}`, sent again because the first ack may have been lost |
+| anything else | `OpOutOfOrder` | 409 |
 
-**What the mutants do** (Quint finds each in under a second):
-- **noDedupe:** add, delete, then a stale duplicate of the add arrives. The deleted todo comes back on the server, and the client's empty list no longer matches.
-- **outOfOrder:** add, then delete. The delete arrives first and does nothing; then the add arrives. The deleted todo comes back.
+The list, `version` and `lastSeq` are committed together. `GET /api/state` returns `{todos, version, lastSeq}`.
+
+**Concurrent edits** are applied in server arrival order (last writer wins). An edit of a todo that another device deleted is a no-op. The `editOfDeletedTodo` witness shows that this case is reachable.
+
+## 5. Laws
+
+Each law is checked on every reachable state: by the explorer exhaustively, by Quint by sampling, and by the simulator on the real code. Several laws use **ghost state**. This is history the model records but the code does not keep, such as how many times each op was applied. The point is that a law can talk about what happened, not only about what is stored now.
+
+| Law | Says | Planted design break that violates it |
+|---|---|---|
+| appliedOnce | The server applies each op at most once | `noDedupe` |
+| noLostWrite | Every op a user made is either applied on the server or still in their outbox | `memoryOutbox` |
+| perClientOrder | The server applies each device's ops in the order the user made them | `noSequence` |
+| ackedMeansApplied | An ack in flight means the server really applied that op | — |
+| noResurrection | A todo the server deleted never exists on the server again | — |
+| noAddIgnored | An add never lands on a todo that already exists | `sharedIds` |
+| viewIsRebase | Each device shows its base with its own pending ops applied on top | `pullForgetsPending` |
+| pullSkipsApplied | Right after a pull, the outbox holds no op the server already applied | `pullNoFilter` |
+| convergence | A device with nothing pending and an up-to-date snapshot shows exactly the server's list | — |
+
+**Lemma `acksNeverSkip`** (`test/model.test.ts`). An ack never arrives for an op later than the device's outbox head. This follows from sending only the head. It explains why exact acks behave the same as cumulative ones: the `ackNotCumulative` code mutant is equivalent, so no test can catch it.
+
+**Witnesses** check that the bounds are not vacuous. Each must be reachable:
+
+| Witness | Meaning |
+|---|---|
+| duplicateInFlight | An op the server already applied is on the wire again |
+| ackLost | The server applied an op, but the device still has it pending |
+| editOfDeletedTodo | The server received an edit for a todo that another device deleted |
+| bothPending | Both devices have unsent work at the same time |
+| seesOtherDevicesTodo | A device shows a todo created on the other device |
+| reloadWithPending | A device reloaded with unsent work |
+| allConverged | After some activity, every device shows the server's non-empty list and nothing is in flight |
 
 ## 6. Failure model
 
-| Fault | In the model as |
+| Fault | Model action |
 |---|---|
 | A request is lost | `dropRequest` |
-| A request is duplicated or delivered late | `toServer` is a set and delivery does not remove the message |
-| Requests are reordered | Any message in `toServer` may be delivered next |
-| An ack is lost, so the client resends | `send` is always enabled while the outbox is non-empty |
+| A request is duplicated or delayed | Requests are a set; delivery does not remove one, and `send` can repeat |
+| Requests are reordered | Any request in the set can be delivered next |
+| An ack is lost, duplicated or reordered | `dropAck`; acks are a set too |
+| The page reloads at any moment | `reload`: memory is lost, and acks in flight to that page are lost |
+| A device pulls at any moment | `pull`, an atomic read of the server |
 
-## 7. Non-guarantees
+## 7. Bounds and results
 
-- **One client.** The model has one client, so I3 is only claimed for one tab. With two tabs or devices, each tab's view misses the other's changes until it reloads. Fixing that is a spec change: add a server→client subscription and a rebase of the outbox on the received state, then re-check I3.
-- **The outbox lives in memory.** Closing the tab loses unsent operations. Persisting it (e.g. to IndexedDB) is a spec change with a new fault, "reload with a non-empty outbox."
-- **The demo server stores in memory** and loses everything on restart. A real store needs a transaction that applies the op and records its `opId` together.
-- **Concurrent edits** are applied in server arrival order (last writer wins).
+States are full snapshots of both devices, the server and the network.
 
-## 8. Events
+| Run | Bounds | Reachable states | Transitions | Time |
+|---|---|---|---|---|
+| Per PR (`npm run explore`) | A makes 2 ops, B makes 1, titles milk and eggs, 1 todo | 432,025 | 3.7M | ~6 s |
+| Nightly (`npm run explore:nightly`) | 2 ops each, 1 title | 2,512,609 | 26.6M | ~50 s, 8 GB heap |
+| Simulation (`npm run sim`) | Unbounded ops, 2,000 seeds × 120 steps | — | 538,988 checked steps | ~50 s |
 
-One structured log event per model action: `todo.user.add|toggle|rename|delete`, `todo.sync.send`, `todo.server.applied|duplicate`, `todo.sync.ack`. Production logs can then be replayed against the model (see `../../spec/SYSTEM.md` §9).
+All 9 laws hold in every reachable state, and all 7 witnesses are reached. Each planted design break is caught by its law, with a shortest counterexample.
 
-## 9. Open questions
+## 8. Non-guarantees
 
-- Should a 400 from the server (version skew between client and server rules) drop the op and refetch, or block the outbox? The current code blocks and shows an error.
-- When should the outbox be persisted (see §7)?
+- **The demo server stores in memory** and loses everything on restart. A real store must commit the list, `version` and `lastSeq` in one transaction.
+- **Atomic pull.** The model treats a pull as one read of the server state, so the store must serve consistent snapshots.
+- **No server push.** Devices learn about other devices' changes only by pulling. The page pulls every 5 s and on focus.
+- **One device per tab.** The page keeps the device id in sessionStorage. Two tabs sharing one id would reuse sequence numbers, and the server would drop one tab's op as a duplicate, losing that write. "Duplicate tab" copies sessionStorage, so it hits this case; the fix is a Web Lock on the device id. A closed tab's unsent ops stay in localStorage, but nothing resends them.
+- **Liveness is only checked by the simulator's heal phase**, not as a temporal property in the model.
+
+## 9. Events
+
+The server writes one JSON line per decision: `todo.server.applied | duplicate | out_of_order`, each with `{client, seq, version}`. These lines are what a production monitor replays through `successors()` (see `../../spec/SYSTEM.md` §9).
+
+## 10. Open questions
+
+- A 400 means a version skew between the client's and the server's rules. Should the device drop the op and pull, or block the outbox? Today the op stays in the outbox and is retried, so the outbox blocks.

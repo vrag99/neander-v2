@@ -2,12 +2,19 @@
   "name": "todo-next-spec-example",
   "private": true,
   "type": "module",
-  "description": "Spec-first todo app: Quint model, TypeScript deciders and UI machines, conformance and property tests",
+  "description": "Spec-first todo sync: laws, a Quint model and its TypeScript twin, exhaustive state exploration, Quint-TS conformance, and a deterministic simulation of the real code checked against the model's predicted next states",
   "engines": { "node": ">=23.6" },
   "scripts": {
     "test": "node --test test/",
-    "spec:check": "for m in correct noDedupe outOfOrder; do echo \"== $m\"; quint run spec/todo.qnt --main=$m --invariant=inv --max-steps=25 --max-samples=20000 | grep -E \"\\[(ok|violation)\\]\"; done",
-    "spec:traces": "rm -f spec/traces/*.itf.json && quint run spec/todo.qnt --main=correct --invariant=inv --max-steps=30 --max-samples=500 --n-traces=20 --mbt --seed=0x2a --out-itf='spec/traces/correct_{seq}.itf.json'"
+    "explore": "node src/model/explore.ts",
+    "explore:tiny": "node src/model/explore.ts --tiny",
+    "explore:nightly": "node --max-old-space-size=8000 src/model/explore.ts --nightly",
+    "explore:mutants": "for d in noDedupe noSequence memoryOutbox pullForgetsPending pullNoFilter sharedIds; do node src/model/explore.ts --design=$d; done",
+    "sim": "node src/sim/simulator.ts --seeds=2000 --steps=120",
+    "viz": "node src/model/export-viz.ts",
+    "spec:typecheck": "quint typecheck spec/todo.qnt",
+    "spec:check": "quint run spec/todo.qnt --main=correct --invariant=laws --max-steps=25 --max-samples=2000 && for m in noDedupe noSequence memoryOutbox pullForgetsPending pullNoFilter sharedIds; do echo \"== $m (must be violated)\"; quint run spec/todo.qnt --main=$m --invariant=laws --max-steps=25 --max-samples=20000 | grep -E '\\[(ok|violation)\\]'; done",
+    "spec:traces": "rm -f spec/traces/*.itf.json && quint run spec/todo.qnt --main=correct --invariant=laws --max-steps=25 --max-samples=200 --n-traces=30 --mbt --seed=0x2a --out-itf='spec/traces/correct_{seq}.itf.json' && for m in noDedupe noSequence memoryOutbox pullForgetsPending pullNoFilter sharedIds; do quint run spec/todo.qnt --main=$m --max-steps=25 --max-samples=5 --n-traces=5 --mbt --seed=0x2a --out-itf=\"spec/traces/${m}_{seq}.itf.json\"; done"
   },
   "devDependencies": {
     "@informalsystems/quint": "^0.35.0"
