@@ -1,0 +1,10 @@
+=== preflight
+Missing permission: Workers VPC / connectivity.
+The wrangler login cannot list or create VPC services (see .state/tunnel-hosted-20261207T211009Z/preflight-vpc.log). Ask the user to re-run 'pnpm exec wrangler login' interactively and grant the
+Cloudflare Tunnel / Workers VPC (connectivity) permissions, or export CLOUDFLARE_API_TOKEN with:
+Account > Cloudflare Tunnel: Edit, Account > Connectivity Directory (Workers VPC): Edit, Account > Workers Scripts: Edit.
+Nothing was created.
+
+=== teardown
+=== verification (list commands)
+VERIFY OK: local token/secret dir and generated config removed (ls: ls: /var/folders/6b/19qgvfy16y14hwjkdlc263f00000gn/T//neander-tunnel-bench.wgoTOS: No such file or directory)

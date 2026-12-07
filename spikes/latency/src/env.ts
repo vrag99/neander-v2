@@ -5,6 +5,8 @@ export interface Env {
   CHATS: DurableObjectNamespace<ChatDO>;
   EXECUTORS: DurableObjectNamespace<ExecutorDO>;
   BENCH_TOKEN?: string;
+  /** Hosted real-model run only (`wrangler secret put`). Never logged or returned. */
+  ANTHROPIC_API_KEY?: string;
   /** Workers VPC service binding to the device's tunnel (hosted tunnel variant only). */
   TUNNEL?: Fetcher;
   /** Origin the daemon's HTTP server listens on, as the VPC service sees it (e.g. http://127.0.0.1:7777). Without the

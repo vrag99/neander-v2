@@ -1,0 +1,26 @@
+# Draft (v2). The coverage record for the workspace-protocol check. Paths are placeholders: no app code exists yet.
+check: workspace-protocol
+laws: [1, 2, 3, 4, 5]
+tool: { quint: 0.35.0, simulator: rust-evaluator 0.8.0 }
+bounds: "2 chats, 1 workspace, 3 call IDs, 2 intents, 2 argument digests, 2 command kinds, 3 runner epochs (2 crashes), 1 changed resend, 50 steps, random simulation"
+unrun: ["law 5 liveness (temporal)", "exhaustive checking"]   # both need Java (TLC or Apalache)
+assumptions:
+  - a model re-issues an intent only if no earlier call for it is in flight or known to have happened
+  - the journal write is atomic and durable
+  - the runner can find every live process of a call from a label written in the claim (OS mechanism unverified, notably on macOS)
+  - a declared file effect is visible as a changed postimage; an unchanged postimage means it was not applied
+  - a killed command leaves no partial effect
+  - the dispatcher is one authority per workspace (one transaction admits)
+app:
+  repo: neander-v2
+  sync_commit: null            # app SHA at which the model was last confirmed to describe the code
+  covered_paths:
+    - packages/domain/src/workspace/**      # dispatcher and runner deciders
+    - packages/contracts/src/workspace-protocol.ts
+    - apps/daemon/src/journal/**
+    - apps/daemon/src/spawn.ts
+  covered_dependencies:        # a version change in any of these also makes the check stale
+    - the SQLite/journal storage driver
+    - the process-spawn library
+    - the Node runtime major version
+not_covered: "what a shell command does outside declared file effects, the OS sandbox, Cloudflare runtime behaviour, cancellation, partial effects"

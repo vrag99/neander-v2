@@ -20,6 +20,8 @@ Status: research phase. Date: 2026-12-03. **The system spec now lives in [`../sp
 | [formal-verification-primer.md](formal-verification-primer.md) | What formal verification is concretely: state machines, model checking, inductive-invariant proofs; runnable example in `../spikes/formal-primer/` |
 | [aws-spec-practice.md](aws-spec-practice.md) | How AWS specifies systems (TLA+, P, ShardStore reference models, PObserve) and the mapping to Neander |
 | [ai-app-verification.md](ai-app-verification.md) | Verifying AI-generated apps: industry practice, Claude Code/Codex/Kiro/Replit, formal options |
+| [round2/synthesis.md](round2/synthesis.md) | Round 2 (2026-12-08): whiteboard decisions, Fable vs Astra debate on latency, sandboxing, git/deploys, BYOK, invariants |
+| [round2/practices/playbook.md](round2/practices/playbook.md) | Engineering playbook distilled from T3 Code and OpenCode by four Sol reports (2026-12-08) |
 | [../spikes/latency/](../spikes/latency/) | Timing harness (local workerd; hosted run pending approval) |
 
 ## Working architecture
@@ -62,8 +64,14 @@ The pipeline runs: intake → package lease → warm sandbox → build loop with
 
 Human review is the ceiling: roughly 15–25 PRs per reviewer per day.
 
+## Corrections (2026-12-08)
+
+- "pstack" is Lauren Tan's open-source agent skills (Cursor plugin; Claude Code/Codex/Pi port `michael-denyer/pstack-claude`), not Garry Tan's gstack. The PR-factory section's gstack mapping needs redoing.
+- The "Electron starter kit by Grogbot" is Dune, Tan's internal Electron framework for Grok Bot. It is not open source.
+- The cloudflared hosted run was never executed.
+- Round 2 supersedes parts of points 3, 4 and 7 above; see round2/synthesis.md.
+
 ## Open decisions
 
 - Device transport, (a) or (b): pending the hosted spike.
-- The Electron starter kit: not identified; we need the link.
 - Metronome for enterprise billing: deferred.

@@ -1,0 +1,54 @@
+👋 You are logged in with an OAuth Token, associated with the email <email>.
+│ Account Name                   │ Account ID                       │
+- account (read)
+
+ ⛅️ wrangler 4.169.1 (update available 4.171.1)
+───────────────────────────────────────────────
+Total Upload: 1659.66 KiB / gzip: 336.35 KiB
+Worker Startup Time: 40 ms
+Your Worker has access to the following bindings:
+Binding                         Resource            
+env.CHATS (ChatDO)              Durable Object      
+env.EXECUTORS (ExecutorDO)      Durable Object      
+
+Uploaded neander-latency-bench (6.75 sec)
+Deployed neander-latency-bench triggers (1.95 sec)
+  https://neander-latency-bench.garv-codes.workers.dev
+Current Version ID: 9d5549e5-bff1-4b48-9464-91df7ae30208
+url: https://neander-latency-bench.garv-codes.workers.dev
+🌀 Creating the secret for the Worker "neander-latency-bench"
+✨ Success! Uploaded secret BENCH_TOKEN
+auth check: 200
+ping connect=0.133241 ttfb=0.443051
+ping connect=0.148015 ttfb=0.552474
+ping connect=0.126916 ttfb=0.491922
+--- teardown (exit status 0)
+  - ai-search:run
+  - agent-memory:write
+  - queues:write
+  - pipelines:write
+  - secrets_store:write
+  - artifacts:write
+  - flagship:write
+  - containers:write
+  - cloudchamber:write
+  - connectivity:admin
+  - email_routing:write
+  - email_sending:write
+  - browser:write
+  - challenge-widgets.write
+  - billing:write
+
+
+🎢 Membership roles in "<email>'s Account": Contact account super admin to change your permissions.
+- Super Administrator - All Privileges
+🪵  Logs were written to "/Users/garv/Library/Preferences/.wrangler/logs/wrangler-2026-12-07_21-07-06_029.log"
+--- verify: wrangler deployments list --name neander-latency-bench
+[31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mA request to the Cloudflare API (/accounts/d484d29aa0a4a63c0c3379c4cf36ca45/workers/scripts/neander-latency-bench/deployments) failed.[0m
+
+  This Worker does not exist on your account. [code: 10007]
+  
+  If you think this is a bug, please open an issue at: [4mhttps://github.com/cloudflare/workers-sdk/issues/new/choose[0m
+
+
+🪵  Logs were written to "/Users/garv/Library/Preferences/.wrangler/logs/wrangler-2026-12-07_21-07-12_721.log"

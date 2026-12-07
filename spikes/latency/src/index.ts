@@ -4,6 +4,8 @@ import { executorFor, type DropPolicy, type ExecRequest } from "./executor.ts";
 export { ChatDO } from "./chat.ts";
 export { ExecutorDO } from "./executor-do.ts";
 
+const HINTS = new Set(["wnam", "enam", "sam", "weur", "eeur", "apac", "apac-ne", "apac-se", "oc", "afr", "me"]);
+
 const json = (value: unknown, status = 200) =>
   new Response(JSON.stringify(value), { status, headers: { "content-type": "application/json" } });
 
@@ -29,9 +31,12 @@ export default {
     if (!match) return json({ error: "not found" }, 404);
     const [, kind, id, action] = match as unknown as [string, string, string, string];
 
-    if (kind === "chat") return env.CHATS.getByName(id).fetch(request);
+    // `?hint=` places a NEW object (a hint applies only on an id's first get()). Hosted real-model run only.
+    const hint = url.searchParams.get("hint");
+    const options = hint && HINTS.has(hint) ? { locationHint: hint as DurableObjectLocationHint } : undefined;
+    if (kind === "chat") return env.CHATS.getByName(id, options).fetch(request);
 
-    const executor = env.EXECUTORS.getByName(id);
+    const executor = env.EXECUTORS.getByName(id, options);
     switch (action) {
       case "socket":
         if (request.headers.get("upgrade")?.toLowerCase() !== "websocket") return json({ error: "expected websocket" }, 426);
@@ -49,6 +54,8 @@ export default {
           : await executor.call(callId, body.req, body.policy ?? "fail");
         return json({ ...result, serverMs: Date.now() - started });
       }
+      case "where":
+        return json(await executor.where());
       case "stats":
         return json(await executor.stats());
       case "kick":
