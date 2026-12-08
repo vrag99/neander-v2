@@ -1,0 +1,15 @@
+{
+  "name": "@neander/host-node",
+  "private": true,
+  "type": "module",
+  "bin": { "neander": "./src/cli.ts" },
+  "exports": { ".": "./src/index.ts" },
+  "dependencies": {
+    "@neander/contracts": "workspace:*",
+    "@neander/session-core": "workspace:*",
+    "@earendil-works/chord": "1.6.1",
+    "@earendil-works/pi-ai": "1.6.1",
+    "@earendil-works/pi-durable": "1.6.1",
+    "@earendil-works/pi-schema": "1.6.1"
+  }
+}

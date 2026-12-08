@@ -1,0 +1,17 @@
+:root { color-scheme: light dark; --line: color-mix(in srgb, currentColor 15%, transparent); font: 14px/1.45 system-ui, sans-serif; }
+body { margin: 0; display: grid; grid-template-columns: 280px 1fr; height: 100vh; }
+aside { border-right: 1px solid var(--line); padding: 12px; overflow: auto; }
+main { padding: 12px 20px; overflow: auto; display: flex; flex-direction: column; }
+form#new-chat { display: grid; gap: 6px; margin: 12px 0; }
+#chats { list-style: none; padding: 0; margin: 0; }
+#chats li { padding: 6px 8px; border-radius: 6px; cursor: pointer; }
+#chats li[aria-current="true"] { background: var(--line); }
+#entries { list-style: none; padding: 0; display: grid; gap: 8px; }
+#entries li { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; white-space: pre-wrap; word-break: break-word; }
+#entries li .who { font-size: 12px; opacity: .65; display: block; margin-bottom: 2px; }
+#entries li.tool-result.error { border-color: #c0392b; }
+#composer { display: grid; gap: 6px; margin-top: auto; position: sticky; bottom: 0; padding-top: 8px; background: Canvas; }
+textarea, input, select, button { font: inherit; }
+.row { display: flex; gap: 6px; }
+.muted { opacity: .65; }
+.error { color: #c0392b; }

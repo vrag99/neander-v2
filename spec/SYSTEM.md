@@ -1,6 +1,6 @@
 # Neander v2 system specification
 
-Status: **draft v0.4**, 2026-12-08. This is the source of truth for the architecture. Code, models and tests conform to it. A change to anything in sections 2, 3, 5 or 6 needs a human-reviewed diff to this file; those sections are meant to be `CODEOWNERS`-protected. How to change this file, and when a change is required: [`PROCESS.md`](PROCESS.md).
+Status: **draft v0.5**, 2026-12-08 (v0.5 depends on proposed decision [0003](decisions/0003-local-first-v0.md), local-first v0). This is the source of truth for the architecture. Code, models and tests conform to it. A change to anything in sections 2, 3, 5 or 6 needs a human-reviewed diff to this file; those sections are meant to be `CODEOWNERS`-protected. How to change this file, and when a change is required: [`PROCESS.md`](PROCESS.md).
 
 Sources:
 - `research/README.md` (working decisions), `research/astra-round1.md` (review), `research/verification.md` (ladder), `research/billing.md` (ledger), `research/frontend-and-state-machines.md` (deciders, XState);
@@ -32,8 +32,9 @@ Neander is a complex system, but not an algorithmically complex one. Its risk is
 
 ## 1. Scope
 
-**In v0:**
-- A chat that runs a Pi agent in the cloud. Its tools execute on an enrolled user device (the `neander` daemon), editing a checkout and running commands.
+**In v0 (local-first, decision [0003](decisions/0003-local-first-v0.md)):**
+- A chat whose Pi agent runs **in the `neander` daemon on the user's Mac** (`host-node`: Pi on one SQLite file per chat). Its tools run in the same process, editing a checkout and running commands. A browser reaches the chat through the `contracts` API: on `127.0.0.1` first, then through the `DeviceDO` relay.
+- Each chat has a fixed `placement` (`device` in v0). Exactly one host writes its history (proposed law 16).
 - On macOS the daemon runs every Pi tool under **Seatbelt** (a wrapper `ExecutionEnv`): no direct outbound network, loopback allowed, dependencies through a daemon-owned allowlist proxy, no `~/.ssh` or SSH-agent access.
 - Git on **GitLab.com** behind a credential broker (short-lived JWTs, credential helper, pinned push; no PATs or SSH keys). Greenfield apps deploy to **Neander's own Vercel team**; publishing a chosen SHA is a separate authority from git write.
 - Sign-in with Google. Models: **BYOK Anthropic and OpenRouter.**
@@ -42,7 +43,7 @@ Neander is a complex system, but not an algorithmically complex one. Its risk is
 **Out of v0:**
 - cloud-sandbox and remote-machine executors (the interface exists; drivers come later); Linux bubblewrap; Windows devices (cloud sandboxes only);
 - the universal balance (billing phase 2), forge, MCP server;
-- a local Node runtime for the session core (kept possible by law 8's platform-free core);
+- the cloud host for the session core (`host-cloud`, a DO or sandbox running the same core), kept possible by law 8's platform-free core; live handoff between placements;
 - migrating production chats (v2 admits new workspaces and new chats only, per astra §E).
 
 ## 2. Components and ownership
@@ -52,9 +53,11 @@ Neander is a complex system, but not an algorithmically complex one. Its risk is
 | Component | Kind | Owns (authoritative) | Does not own |
 |---|---|---|---|
 | **Worker** | Stateless router | Nothing | — |
-| **SessionDO** (one per chat) | Durable Object, hosts Pi via `agents/harness/pi` | Chat history, submissions, Pi tasks (Pi's storage) | Tool results (receives them via signal) |
-| **ExecutorDO** (one per device) | Durable Object, holds the device's hibernatable WebSocket | Tool-call queue, call state (§4.1), socket epoch, device presence, revocation fence, the **workspace freeze** (law 2) | What actually ran on the device |
-| **Device daemon** (`neander` CLI) | Node process on the user's machine | The **job journal**: claimed, launched and finished call IDs with argument and profile digests, process-tree labels, and results | Whether the cloud has received the result |
+| **Session host, `host-node`** (v0, inside the daemon) | The platform-free session core plus Pi on one SQLite file per chat | Chat history, submissions, Pi tasks, call state, the **workspace freeze** (law 2), for chats with `placement: device` | Anything in the cloud |
+| **Session host, `host-cloud`** (later) | Same core, in a DO or sandbox | The same facts for chats with `placement: cloud` | Device chats |
+| **DeviceDO** (one per device, after the local slice) | Durable Object, holds the daemon's hibernatable outbound WebSocket | Device presence, socket epoch, revocation fence; forwards client commands and events | Chat history (it relays and never writes, law 16) |
+| **Device daemon** (`neander` CLI) | Node process on the user's machine | Hosts `host-node`; the **job journal** (in v0, Pi's task records in the chat's SQLite plus the runner's process-tree labels) | Whether a cloud copy has caught up |
+| *SessionDO, ExecutorDO* | *As in v0.4* | *Superseded for v0 by 0003: SessionDO becomes `host-cloud`, ExecutorDO's presence and revocation duties move to DeviceDO* | |
 | **Credential broker** | Outside the sandbox (daemon side for git, Worker side for model keys) | Resolving raw keys and git credentials (law 7) | Which grants exist (issued scoped, law 6) |
 | **Postgres** (Neon via Hyperdrive) | Database | Users, device enrollment, chat directory, BYOK key metadata, analytics mirror | Any live state of a call or turn |
 | **PayerDO** (phase 2) | Durable Object per payer | Money: holds, settlements, lots | — |
@@ -205,6 +208,9 @@ Laws 6–8, 14 and 15 are enforced partly by lint and import-graph rules in the 
 
 ## 8. Budgets
 
+**Local-first (0003):** the v0 gates are measured on the device, against a direct provider call from the same machine: new chat → first rendered text overhead ≤ 50 ms p50, and one tool call ≤ 20 ms of overhead. The hosted numbers below remain the baseline for `host-cloud`.
+
+
 Measured from India, ingress at Cloudflare's Marseille colo, with `claude-haiku-5-5` (`spikes/latency/RESULTS.md`, "Hosted real-model run (2026-12-08)"), so pessimistic. The metric is **overhead we add over a direct provider call**, on submit → first rendered model text. The provider's own TTFT (0.8–1.0 s p50) is 2–4× anything we add.
 
 | Gate | Target | Measured | Verdict |
@@ -256,7 +262,7 @@ The rules:
 | Decision | Blocks | How it gets decided |
 |---|---|---|
 | How the daemon finds every descendant of a command on macOS, including one spawned just before a crash (F11) | Law 3 holding for real | A macOS fixture: crash between spawn and registration, then reconcile |
-| Device transport: outbound WSS or a cloudflared tunnel | §2 ExecutorDO shape, §4.2 | The hosted tunnel run (still not done) |
+| Relay transport: outbound WSS (candidate) or a cloudflared tunnel | §2 DeviceDO shape, §4.2 | The hosted tunnel run (still not done); under 0003 only browser commands and events cross it, not tool calls |
 | Per-project spend caps in Neander's Vercel team, and whether Vercel's terms allow hosting customers' apps there (owner decided: Neander's team) | Publishing | Vercel's terms; ask Vercel |
 | Quint or TLA+ in `neander-spec` | Tooling | One `statechart` run on a Quint-exported TLA+ spec |
 | Suite pin cadence: per milestone or per spec merge | `neander-spec` workflow | Try per milestone first |
@@ -271,3 +277,4 @@ The rules:
 - v0.2 (2026-12-08): added the executable reference-model layer (from S3 ShardStore) and the spec process in `PROCESS.md`.
 - v0.3 (2026-12-08): §5.0 indexes the base laws by question; proposed B9 Compatibility and B10 OneImplementation (decision 0001).
 - v0.4 (2026-12-08): reconciled with round two and the v2 blueprint (decision 0002). One law list (laws 1–15) replaces S1–S11, L1–L3, B9 and B10. Added F11 (leftover child), the workspace freeze and process-tree rules in §4.1, the credential broker, the round-two scope, the real-model latency gates, and conformance in `neander-spec` with two rigs.
+- v0.5 (2026-12-08): local-first v0 (proposed decision 0003). §1 runs Pi in the daemon behind a host seam and moves the cloud host out of v0; §2 adds `host-node`, `host-cloud` and `DeviceDO`; §8 adds local gates; §11 narrows the transport question. The law changes (9, 12, new 16) stay in 0003 until approved.

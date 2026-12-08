@@ -17,3 +17,4 @@ Rules:
 |---|---|---|
 | [0001](0001-base-laws.md) | Base laws are set first and amended only by decision; add B9 Compatibility and B10 OneImplementation | proposed; numbering superseded by 0002 |
 | [0002](0002-merged-base-laws.md) | One base-law list: the v2 blueprint's laws 1–9 plus our laws 10–15; old S/L/B IDs retired | proposed |
+| [0003](0003-local-first-v0.md) | v0 is local-first: Pi runs in the daemon behind a host seam; one writer per chat; cloud host and relay later | proposed |

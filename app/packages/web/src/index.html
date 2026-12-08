@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Neander (local)</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <aside>
+    <header><strong>Neander</strong> <span id="host" class="muted"></span></header>
+    <form id="new-chat">
+      <select id="model" aria-label="Model"></select>
+      <input id="workspace" placeholder="Workspace path (optional)" aria-label="Workspace path">
+      <button type="submit">New chat</button>
+    </form>
+    <ul id="chats"></ul>
+  </aside>
+  <main>
+    <div id="empty" class="muted">Create or pick a chat.</div>
+    <section id="chat" hidden>
+      <div id="chat-meta" class="muted"></div>
+      <ol id="entries"></ol>
+      <div id="live" class="muted"></div>
+      <form id="composer">
+        <textarea id="text" rows="3" placeholder="Message (scripted model: try “bash ls -la”, “write a.txt hi”, “read a.txt”)"></textarea>
+        <div class="row"><button type="submit">Send</button><button type="button" id="stop">Stop</button></div>
+      </form>
+    </section>
+    <p id="error" class="error" role="alert"></p>
+  </main>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
