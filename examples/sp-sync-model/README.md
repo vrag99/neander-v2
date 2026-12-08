@@ -11,6 +11,7 @@ node examples/sp-sync-model/explore.ts                      # every design under
 node examples/sp-sync-model/explore.ts --bounds=mixed --design=fixed
 node examples/sp-sync-model/issues.ts                        # the scoreboard below (~4 min)
 node --test examples/sp-sync-model/                          # all assertions (~6 min)
+node --max-old-space-size=12000 examples/sp-sync-model/explore.ts --combined   # fixes against one another (~4 min)
 ```
 
 ## What the model covers
@@ -68,7 +69,7 @@ Every fix is the same design, `FIXED`. All the fixes are switched on together, s
 | 10862 | open | A recreated task copies fields; derived `doneOn` goes stale | doneOnConsistent | B done, sync, A sync, A deletes, B undone, B syncs | rebuild through the reducer |
 | 10423 | closed | An incoming edit is applied after the newer row that superseded it | convergence | B tracks, C notes, A notes, C syncs | apply in server order (00a8aaf) |
 | 11495 | closed | A deleted running stopwatch comes back with unsynced time | convergence | A stopwatch ticks, A deletes, B renames, B syncs | snapshot holds flushed time only (6433723) |
-| 10744 | open | A task moved into a deleted project is deleted on one device only | convergence | A deletes project, B moves task into it | the delete lists its tasks; late arrivals go to the inbox |
+| 10744 | open | A task moved into a deleted project is deleted on one device only | convergence | A deletes project, B moves task into it | the delete lists its tasks by id; late arrivals go to the inbox |
 | 10614 | closed | A rejected delta folded into a whole-task row loses time and a rename | timePreserved | A renames, syncs; B tracks; B uploads (rejected) | re-stamp in place (28b118c) |
 | 11256 | open | Upload continues after a failed batch; failed ops are superseded | settles | A renames twice; A syncs, first upload fails | stop after a failed batch |
 | ⚠ 11651 | closed | The first change after "Force overwrite" is skipped elsewhere | convergence | C forces overwrite, C renames | keep the force upload's clock tick |
@@ -79,7 +80,18 @@ Every fix is the same design, `FIXED`. All the fixes are switched on together, s
 
 **Not modelled:** #11228 (the same mechanism as #11256, with an unconfirmed cause), #11564 (needs a server rollback), #11486 (archive store; closed as harmless).
 
-## The model was wrong five times, and the search showed each one
+## The fixes checked against one another
+
+The scoreboard runs each fix under its own issue's small bounds. `explore.ts --combined` runs `FIXED` under bounds where every mechanism can meet every other:
+
+| Bounds | States | Result |
+|---|---|---|
+| every intent (all ten), one op per device, three devices | 628,910 | all laws hold |
+| rename, notes, track, delete; one op per device; a checkpoint and pruning | 918,107 | all laws hold |
+
+The first run of these bounds did **not** pass. It found four more errors, all in our model of the fixes, none in a scoreboard entry (the next section, items 6 to 9). Larger combinations (racing uploads with every intent, or `done` and `move` beside checkpoints) run out of a 12 GB heap and are not checked.
+
+## The model was wrong nine times, and the search showed each one
 
 Every time, the **fixed** design failed with a short trace that looked impossible, and a hand trace showed the error was ours:
 
@@ -90,6 +102,15 @@ Every time, the **fixed** design failed with a short trace that looked impossibl
    - `doneOn` was computed separately on each device; it should travel with "done". This was found because two "done" writes diverged.
    - Beating a delete didn't re-create the task everywhere ("LWW recreate" is documented). This was found because the task existed on one device only.
 5. **Upload-only cursor.** The split upload step advanced the cursor past another device's op that had landed in between.
+
+Found by the combined bounds, after the scoreboard passed:
+
+6. **A re-created task claimed fields it never wrote.** Beating a delete re-uploads the whole task; it stamped every field with the winner's time, so it overrode a newer write elsewhere. Fields the side never wrote now carry time 0. A `||` that read time 0 as "missing" had hidden this (now `??`).
+7. **A re-created task lost tracked time.** The re-upload dropped `time` when the op it superseded carried an absolute total.
+8. **A restore resurrected a deleted project.** Restoring from a delete's snapshot brought back `p2`.
+9. **Two project deletes depended on order.** The proposed #10744 fix deleted "tasks in p2"; with a move in between, two devices deleted different tasks. It now deletes the tasks it lists by id, wherever they are, and rescues unlisted ones to the inbox.
+
+Items 6 to 9 are the point of the combined run: each fix held alone, and only their combination showed where our encoding of them was wrong.
 
 That is the method working as intended. A counterexample is a claim about the model first: check it by hand, then fix the model or report the bug.
 
@@ -104,7 +125,7 @@ That is the method working as intended. A counterexample is a claim about the mo
   - It rejected the fix *proposed* in #12203 (replay pending edits over the checkpoint). That explains the maintainers' choice to ask the user instead.
   - It flagged #11651 as a model-versus-reality disagreement on SuperSync.
 
-**What it does not show:** that Super Productivity's code is correct. We checked our model of their design, not their code (about 550 lines of our own TypeScript). The next step is trace validation against their real code:
+**What it does not show:** that Super Productivity's code is correct. We checked our model of their design, not their code (about 570 lines of our own TypeScript). The next step is trace validation against their real code:
 
 1. Translate each shortest trace into their fuzz-trace JSON (`[{"d":"A","a":["editTaskNotes","t3","A9"]}, …]`).
 2. Run it in their harness (`sync-fuzz-pinned.integration.spec.ts`, Angular with Karma and Chrome).

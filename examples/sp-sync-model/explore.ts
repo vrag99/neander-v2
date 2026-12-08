@@ -4,7 +4,11 @@
 //
 //   node examples/sp-sync-model/explore.ts                       all designs, default bounds
 //   node examples/sp-sync-model/explore.ts --design=fixed --checkpoint
-import { brokenLaws, DESIGNS, initState, key, successors, type Config, type State } from "./model.ts";
+import { createHash } from "node:crypto";
+import { brokenLaws, DESIGNS, initState, key as fullKey, successors, type Config, type State } from "./model.ts";
+
+// States are remembered by a hash of their JSON (SHA-1; a collision is negligible at these sizes).
+const key = (s: State) => createHash("sha1").update(fullKey(s)).digest("base64");
 
 export type Found = { law: string; detail: string; trace: string[] };
 export function explore(cfg: Config, maxStates = 2_000_000) {
@@ -40,7 +44,23 @@ export const BOUNDS = {
   mixed: { maxOps: { A: 1, B: 1, C: 1 }, intents: ["rename", "notes", "track"], checkpoints: 1, prune: true },
 } as const satisfies Record<string, Omit<Config, "design">>;
 
-if (import.meta.main) {
+// Larger bounds, run on FIXED only (`--combined`, ~6 min, needs a big heap): every intent at once,
+// so fixes that each hold alone are also checked against one another's mechanisms.
+const ALL = ["rename", "notes", "done", "plan", "move", "track", "delete", "timer", "tick", "deleteProject"] as const;
+export const COMBINED = {
+  allIntents: { maxOps: { A: 1, B: 1, C: 1 }, intents: [...ALL], checkpoints: 0, prune: false },
+  deletesAndCheckpoint: { maxOps: { A: 1, B: 1, C: 1 }, intents: ["rename", "notes", "track", "delete"], checkpoints: 1, prune: true },
+} satisfies Record<string, Omit<Config, "design">>;
+
+if (import.meta.main && process.argv.includes("--combined")) {
+  for (const [b, bounds] of Object.entries(COMBINED)) {
+    const t0 = Date.now();
+    const r = explore({ ...bounds, design: DESIGNS.fixed! });
+    console.log(`\n== combined ${b}, design fixed: ${r.states} states${r.complete ? "" : " (CAPPED)"}, ${((Date.now() - t0) / 1000).toFixed(0)} s`);
+    if (!r.found.length) console.log("   all laws hold in every reachable state");
+    for (const f of r.found) console.log(`   BROKEN ${f.law}: ${f.detail}\n     ${f.trace.join(" → ")}`);
+  }
+} else if (import.meta.main) {
   const arg = (k: string) => process.argv.find((a) => a.startsWith(`--${k}=`))?.split("=")[1];
   const designs = arg("design") ? [arg("design")!] : Object.keys(DESIGNS);
   const bounds = arg("bounds") ? [arg("bounds") as keyof typeof BOUNDS] : (Object.keys(BOUNDS) as (keyof typeof BOUNDS)[]);

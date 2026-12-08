@@ -144,9 +144,10 @@ export function reduce(t: Task, b: Body, ts: number, D?: Design): Task {
   if (b.k === "track") return t.exists ? { ...t, time: t.time + b.d } : t;
   if (b.k === "deleteProject") {
     const n = { ...t, p2: false };
-    if (!t.exists || t.project !== "p2") return n;
-    if (D?.projectDelete === "receiverCascade" || b.tasks.includes("t")) return { ...n, exists: false }; // cascade
-    return { ...n, project: "p1" }; // moved in after the deleter looked: rescue to the inbox
+    if (!t.exists) return n;
+    if (D?.projectDelete === "receiverCascade") return t.project === "p2" ? { ...n, exists: false } : n; // the receiver's own view
+    if (b.tasks.includes("t")) return { ...n, exists: false }; // the tasks the deleter saw, by id, wherever they are now
+    return t.project === "p2" ? { ...n, project: "p1" } : n; // moved in after the deleter looked: rescue to the inbox
   }
   if (b.k === "delete") return { ...t, exists: false };
   if (b.overlay) return { ...t, ...b.overlay }; // verbatim copy: no derived fields recomputed
@@ -162,7 +163,7 @@ export function reduce(t: Task, b: Body, ts: number, D?: Design): Task {
 }
 type Stamp = { ts: number; dev: Dev };
 const wins = (a: Stamp, b: Stamp) => a.ts > b.ts || (a.ts === b.ts && a.dev > b.dev);
-const tsOf = (op: Op, f: Field): number => (op.body.k === "patch" && op.body.fts?.[f]) || op.ts;
+const tsOf = (op: Op, f: Field): number => (op.body.k === "patch" ? op.body.fts?.[f] : undefined) ?? op.ts;
 
 // ---- state ---------------------------------------------------------------------------------------
 export const BASE: Task = { exists: true, title: "t0", notes: "", done: false, doneOn: null, today: false, project: "p1", time: 0, p2: true };
@@ -274,7 +275,7 @@ export function sync(s0: State, cfg: Config, d: Dev, opts: { failFirstUpload?: b
     const pre: Task = { ...dv.task };
     type Apply = { op: Op; body: Body; winner: boolean };
     const applies: Apply[] = [];
-    const reuploads: { op: Op; fields: Field[]; srcTs: Partial<Record<Field, number>> }[] = [];
+    const reuploads: { op: Op; fields: Field[]; srcTs: Partial<Record<Field, number>>; pendingDelta: number }[] = [];
     const incoming = entries.flatMap((e) => (e.op && !leq(e.op.clock, dv.clock) ? [e.op] : []));
     const newestIncoming = incoming.reduce<Op | null>((m, o) => (!m || wins(o, m) ? o : m), null);
 
@@ -327,7 +328,8 @@ export function sync(s0: State, cfg: Config, d: Dev, opts: { failFirstUpload?: b
       if (localWins.length === 0) {
         if (del && r.body.k !== "delete") {
           // an edit beats a local delete: restore the task, then apply the winner
-          const restored = { ...(del.body as { snap: Task }).snap, exists: true };
+          const { p2: _p2, ...snap } = (del.body as { snap: Task }).snap; // the task only, not other entities
+          const restored = { ...snap, exists: true };
           applies.push({ op: r, body: { k: "patch", w: { exists: true }, overlay: restored }, winner: true });
           if (D.recreate === "overlay" && r.body.k === "patch") applies.push({ op: r, body: { k: "patch", w: {}, overlay: r.body.w }, winner: true });
           else applies.push({ op: r, body: r.body, winner: true });
@@ -359,20 +361,28 @@ export function sync(s0: State, cfg: Config, d: Dev, opts: { failFirstUpload?: b
       const recreating = r.body.k === "delete"; // an edit beats an incoming delete: re-create the task everywhere
       let fields: Field[] =
         recreating || D.winner === "preSnapshot" || D.winner === "snapshot" ? [...ALL] : D.winner === "patch" ? writtenBySide : writtenBySide.filter((f) => !remoteWins.includes(f));
-      if (D.winnerTime === "delta" && !recreating) fields = fields.filter((f) => f !== "time");
+      // Time travels as deltas, except in a re-creation (it must arrive with the task) or when the
+      // op being superseded already carries an absolute time (a re-creation from earlier in this batch).
+      const carriesAbsoluteTime = side.some((p) => p.body.k === "patch" && p.body.w.time !== undefined);
+      if (D.winnerTime === "delta" && !recreating && !carriesAbsoluteTime) fields = fields.filter((f) => f !== "time");
       else if (side.some((p) => p.body.k === "track") && !fields.includes("time")) fields.push("time");
       const srcTs: Partial<Record<Field, number>> = {};
       for (const f of fields) {
         const writers = side.filter((p) => fieldsOf(p.body).some((x) => asField(x) === f));
-        srcTs[f] = writers.length ? Math.max(...writers.map((p) => tsOf(p, f))) : sideTop.ts;
+        // A field this side never wrote is re-sent as it was, not as a new write: it keeps an old
+        // timestamp (0 = older than any edit), so a newer edit elsewhere still wins it.
+        srcTs[f] = writers.length ? Math.max(...writers.map((p) => tsOf(p, f))) : D.winner === "fieldPatch" ? 0 : sideTop.ts;
       }
-      drop(side.filter((p) => p.body.k !== "track" || D.winnerTime === "absolute" || recreating)); // superseded, still applied locally
+      // superseded ops stay applied locally; deltas are folded only when the re-upload carries time
+      drop(side.filter((p) => p.body.k !== "track" || fields.includes("time")));
+      const pendingDelta = 0;
       // Provisional body: the fields and timestamps are known now, so later ops of this batch
       // conflict with it; the values are filled in after the batch is applied.
       const provisional: W = {};
       for (const f of fields) { (provisional as any)[f] = dv.task[f]; if (f === "done") provisional.doneOn = dv.task.doneOn; }
+      if (provisional.time !== undefined) provisional.time -= pendingDelta;
       const rep = issue(D.winner === "fieldPatch" ? { k: "patch", w: provisional, fts: srcTs } : { k: "patch", w: provisional, opaque: D.winner !== "patch" }, sideTop.ts);
-      reuploads.push({ op: rep, fields, srcTs });
+      reuploads.push({ op: rep, fields, srcTs, pendingDelta });
       rebasePending(dv.clock);
     }
 
@@ -381,11 +391,12 @@ export function sync(s0: State, cfg: Config, d: Dev, opts: { failFirstUpload?: b
     for (const a of order) dv.task = reduce(dv.task, a.body, a.op.ts, D);
     for (const a of applies) dv.log.push({ ...a.op, body: a.body });
     // Fill the re-uploads now that the batch is applied (from before it, for preSnapshot).
-    for (const { op, fields, srcTs } of reuploads) {
+    for (const { op, fields, srcTs, pendingDelta } of reuploads) {
       if (!dv.pending.includes(op)) continue; // lost to a later op of the same batch
       const src = D.winner === "preSnapshot" ? pre : dv.task;
       const w: W = {};
       for (const f of fields) { (w as any)[f] = src[f]; if (f === "done") w.doneOn = src.doneOn; }
+      if (w.time !== undefined) w.time -= pendingDelta;
       if (!Object.keys(w).length) { drop([op]); continue; }
       op.body = D.winner === "fieldPatch" ? { k: "patch", w, fts: srcTs } : { k: "patch", w, opaque: D.winner !== "patch" };
       dv.log.push(op);
